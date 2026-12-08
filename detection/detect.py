@@ -20,9 +20,22 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from rulebook import apply_rulebook, CRITERIA
+from rulebook import apply_rulebook, CRITERIA, CARRIAGEWAY, SHARED_SURFACE
 from segmentation import load_model, segment
 from signals import compute_signals, SIDEWALK, VEHICLE, PERSON, CROSSING
+
+# Road-class context per image — stands in for an OSM `highway=*` lookup by
+# geolocation (see rulebook.py). None of these 4 images carry real
+# coordinates (see input_images/SOURCES.md), so this is manual metadata,
+# honestly labeled as such rather than fabricated as a live OSM result.
+# Church Street, Bengaluru is a TenderSURE-redesigned shared/pedestrian-
+# priority surface (restricted vehicle access, footpath-level paving across
+# the full width); both Brigade Road and the vendor-road scene are ordinary
+# trafficked arterial roads.
+ROAD_CONTEXT = {
+    "good_church_street": SHARED_SURFACE,
+    "good_church_street_construction": SHARED_SURFACE,
+}
 
 OVERLAY_COLORS = {
     "sidewalk": (46, 204, 113),   # green
@@ -113,7 +126,8 @@ def main():
         image = Image.open(p).convert("RGB")
         cls_map = segment(image, processor, model)
         sig = compute_signals(cls_map)
-        verdict = apply_rulebook(sig)
+        road_class = ROAD_CONTEXT.get(p.stem, CARRIAGEWAY)
+        verdict = apply_rulebook(sig, road_class=road_class)
 
         overlay = render_overlay(image, cls_map)
         overlay.save(out_dir / f"{p.stem}_annotated.png")
@@ -122,6 +136,7 @@ def main():
         results.append({
             "image": p.stem,
             "group": "blackspot" if p.stem.startswith("blackspot_") else ("good" if p.stem.startswith("good_") else "sample"),
+            "road_class": road_class,
             "signals": sig,
             "verdict": verdict,
         })

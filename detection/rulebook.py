@@ -13,6 +13,13 @@ genuinely ambiguous: that is an honest output, not a shortcut.
 PASS, FAIL, NEEDS_REVIEW = "pass", "fail", "needs_review"
 _VALUE = {PASS: 1.0, NEEDS_REVIEW: 0.5, FAIL: 0.0}
 
+# Road class — stands in for an OSM `highway=*` lookup by geolocation (the
+# live system's source, per README.md "Going live"). This POC has no
+# geolocation per image, so detect.py supplies it as per-image metadata
+# instead (see detect.py's ROAD_CONTEXT) — same gate, different input.
+CARRIAGEWAY = "carriageway"        # ordinary trafficked road (default)
+SHARED_SURFACE = "shared_surface"  # pedestrian-priority / traffic-calmed street (OSM highway=pedestrian/living_street) — walking on it is by design, not exposure
+
 # weight = how much each criterion counts toward the 0-100 score (iRAP-style:
 # separation + speed/lanes weigh most). Sums to 100.
 CRITERIA = [
@@ -104,10 +111,12 @@ def _band(value, pass_cut, fail_cut, higher_is_safer=True):
         return NEEDS_REVIEW
 
 
-def apply_rulebook(signals: dict) -> dict:
+def apply_rulebook(signals: dict, road_class: str = CARRIAGEWAY) -> dict:
     """signals -> {criterion_id: {status, detail, value}}, plus score + band.
 
-    `signals` is the dict produced by signals.compute_signals().
+    `signals` is the dict produced by signals.compute_signals(). `road_class`
+    gates criterion 6 (see CARRIAGEWAY/SHARED_SURFACE above) — defaults to
+    the conservative "ordinary road" assumption when no context is supplied.
     """
     results = {}
 
@@ -164,11 +173,23 @@ def apply_rulebook(signals: dict) -> dict:
 
     c = CUTOFFS["people_on_road"]
     v = signals["person_frac_on_road_zone"]
-    results["people_on_road"] = {
-        "status": _band(v, c["pass"], c["fail"], higher_is_safer=False),
-        "detail": f"pedestrian pixels on carriageway = {v*100:.1f}% of road zone",
-        "value": v,
-    }
+    if road_class == SHARED_SURFACE:
+        # Gated: on a pedestrian-priority/traffic-calmed surface, people on
+        # the "road" pixels are the point of the design, not exposure to
+        # traffic — without this gate a car-free street reads as dangerous
+        # for the same reason it's actually safe.
+        results["people_on_road"] = {
+            "status": NEEDS_REVIEW,
+            "detail": f"pedestrian pixels on carriageway = {v*100:.1f}% of road zone, "
+                      f"but road_class={SHARED_SURFACE!r} (pedestrian-priority surface) — not scored as exposure",
+            "value": v,
+        }
+    else:
+        results["people_on_road"] = {
+            "status": _band(v, c["pass"], c["fail"], higher_is_safer=False),
+            "detail": f"pedestrian pixels on carriageway = {v*100:.1f}% of road zone",
+            "value": v,
+        }
 
     c = CUTOFFS["lighting"]
     v = signals["light_frac"]

@@ -51,7 +51,7 @@ Outputs in `outputs/`:
 | 3 | Not obstructed | vehicle pixels inside the footpath's own column-zone | 10 | IRC:103 |
 | 4 | Separation from traffic | kerb/barrier/vegetation share of lower frame | 18 | iRAP |
 | 5 | Safe crossing | crosswalk-marking pixels anywhere in frame | 12 | iRAP / IRC |
-| 6 | People not in carriageway | person pixels inside the road's column-zone | 12 | risk signal |
+| 6 | People not in carriageway | person pixels inside the road's column-zone — gated off on a pedestrian-priority/shared surface (`road_class`) | 12 | risk signal |
 | 7 | Lighting | street-light/pole pixels (daytime proxy — always partial) | 5 | IS 1944 |
 | 8 | Speed / lanes | **not assessed** — needs OSM road class/limit, not this image | 15 | iRAP |
 | 9 | Sight lines | vehicle clutter share of lower frame | 5 | iRAP |
@@ -74,14 +74,14 @@ top of the plain weighted score.
 |---|---|---|
 | `blackspot_vendor_road` | 32.5 | **Unsafe** |
 | `blackspot_brigade_road` | 68.0 | At-risk |
-| `good_church_street_construction` | 72.0 | At-risk |
-| `good_church_street` | 80.0 | **Safe** |
+| `good_church_street` | 74.0 | **Safe** |
+| `good_church_street_construction` | 78.0 | **Safe** |
 
 The blackspot set reads worse than the good-street set — the pipeline
-discriminates. `blackspot_brigade_road` doesn't clear into "Unsafe" on its
-own (there's some infrastructure in frame; the danger is crowding, which the
-critical-fail cap catches instead), and `good_church_street_construction`
-doesn't clear into "Safe" — both are documented limitations below, not
+discriminates, with daylight between the two groups (68 vs. 74).
+`blackspot_brigade_road` doesn't clear into "Unsafe" on its own (there's
+some infrastructure in frame; the danger is crowding, which the
+critical-fail cap catches instead) — a documented limitation below, not
 tuned away.
 
 ## Honest scope — read before citing a number from this
@@ -100,12 +100,17 @@ tuned away.
   a weak daytime proxy (pole/street-light visibility, not lux); speed/lanes
   needs OSM road-class/limit data this POC doesn't fetch — it's always
   `needs_review` with a fixed, honest note, never fabricated.
-- **A known false-positive mode:** `good_church_street_construction` reads
-  At-risk partly because pedestrians walking on the pedestrianized,
-  car-free carriageway get flagged by the "people in carriageway" signal —
-  the model has no way to tell a traffic-calmed/car-free street surface from
-  an ordinary trafficked road. Worth fixing with road-class context (OSM)
-  before trusting this criterion on pedestrianized streets.
+- **A known false-positive mode, now gated:** pedestrians on a
+  pedestrianized/traffic-calmed street surface used to get flagged by the
+  "people in carriageway" signal, since the model has no way to tell a
+  car-free street surface from an ordinary trafficked road from pixels
+  alone. Fixed by gating criterion 6 on `road_class` (`rulebook.py`'s
+  `CARRIAGEWAY`/`SHARED_SURFACE`) — on this POC, `road_class` is manual
+  per-image metadata (`detect.py`'s `ROAD_CONTEXT`) standing in for what a
+  live system would get from an OSM `highway=*` lookup by geolocation, since
+  none of these 4 images carry real coordinates. **Still a real limitation:**
+  that metadata is hand-supplied here, not looked up — the live system needs
+  the actual OSM call before this gate can run unsupervised.
 - **Column-zone proxies (obstruction, people-on-road) are an aggregate-area
   heuristic**, not precise geometric overlap — matches the build brief's
   explicit instruction to judge by region area, not per-pixel certainty, but
@@ -122,4 +127,6 @@ verdict` FastAPI endpoint that calls `segmentation.segment()` +
 `rulebook.apply_rulebook()` on one image fetched from an imagery API
 (Mapillary/Street View) instead of a folder — `signals.py` and `rulebook.py`
 don't change at all, which is the point of keeping them separate from the
-CLI wrapper.
+CLI wrapper. The one new input, `road_class`, would come from an OSM
+`highway=*` lookup at `{lat, lon}` instead of `detect.py`'s hand-supplied
+`ROAD_CONTEXT` dict — same `apply_rulebook(signals, road_class=...)` call.

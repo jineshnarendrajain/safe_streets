@@ -2,6 +2,7 @@
   {
     "image": "blackspot_brigade_road",
     "group": "blackspot",
+    "road_class": "carriageway",
     "signals": {
       "sidewalk_frac_lower": 0.03227789463141026,
       "buffer_frac_lower": 0.04951046674679487,
@@ -66,6 +67,7 @@
   {
     "image": "blackspot_vendor_road",
     "group": "blackspot",
+    "road_class": "carriageway",
     "signals": {
       "sidewalk_frac_lower": 0.0,
       "buffer_frac_lower": 0.009568897192028986,
@@ -130,6 +132,7 @@
   {
     "image": "good_church_street",
     "group": "good",
+    "road_class": "shared_surface",
     "signals": {
       "sidewalk_frac_lower": 0.054517227564102565,
       "buffer_frac_lower": 0.5997583633814103,
@@ -167,8 +170,8 @@
           "value": 0.0
         },
         "people_on_road": {
-          "status": "pass",
-          "detail": "pedestrian pixels on carriageway = 0.7% of road zone",
+          "status": "needs_review",
+          "detail": "pedestrian pixels on carriageway = 0.7% of road zone, but road_class='shared_surface' (pedestrian-priority surface) \u2014 not scored as exposure",
           "value": 0.007208784914970482
         },
         "lighting": {
@@ -187,13 +190,14 @@
           "value": 0.025587189503205127
         }
       },
-      "score": 80.0,
+      "score": 74.0,
       "band": "Safe"
     }
   },
   {
     "image": "good_church_street_construction",
     "group": "good",
+    "road_class": "shared_surface",
     "signals": {
       "sidewalk_frac_lower": 0.08617671460176991,
       "buffer_frac_lower": 0.0964712389380531,
@@ -231,8 +235,8 @@
           "value": 0.0
         },
         "people_on_road": {
-          "status": "fail",
-          "detail": "pedestrian pixels on carriageway = 7.1% of road zone",
+          "status": "needs_review",
+          "detail": "pedestrian pixels on carriageway = 7.1% of road zone, but road_class='shared_surface' (pedestrian-priority surface) \u2014 not scored as exposure",
           "value": 0.07094476767874314
         },
         "lighting": {
@@ -251,8 +255,8 @@
           "value": 0.012155696902654868
         }
       },
-      "score": 72.0,
-      "band": "At-risk"
+      "score": 78.0,
+      "band": "Safe"
     }
   }
 ]

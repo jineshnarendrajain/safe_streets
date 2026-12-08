@@ -93,7 +93,7 @@
       "id": "good_church_street",
       "group": "good",
       "band": "Safe",
-      "score": 80.0,
+      "score": 74.0,
       "flagged": [
         {
           "id": "footpath_width",
@@ -104,6 +104,11 @@
           "id": "safe_crossing",
           "status": "needs_review",
           "detail": "no crossing marking visible in this frame (may exist elsewhere)"
+        },
+        {
+          "id": "people_on_road",
+          "status": "needs_review",
+          "detail": "pedestrian pixels on carriageway = 0.7% of road zone, but road_class='shared_surface' (pedestrian-priority surface) — not scored as exposure"
         },
         {
           "id": "lighting",
@@ -121,8 +126,8 @@
     {
       "id": "good_church_street_construction",
       "group": "good",
-      "band": "At-risk",
-      "score": 72.0,
+      "band": "Safe",
+      "score": 78.0,
       "flagged": [
         {
           "id": "safe_crossing",
@@ -131,8 +136,8 @@
         },
         {
           "id": "people_on_road",
-          "status": "fail",
-          "detail": "pedestrian pixels on carriageway = 7.1% of road zone"
+          "status": "needs_review",
+          "detail": "pedestrian pixels on carriageway = 7.1% of road zone, but road_class='shared_surface' (pedestrian-priority surface) — not scored as exposure"
         },
         {
           "id": "lighting",
