@@ -3,8 +3,8 @@ import Cite from "./Cite.jsx";
 
 function riskColor(h, fundedByHotspot) {
   if ((fundedByHotspot[h.id] || []).length > 0) return "var(--funded)";
-  if (h.pedFatal_2021_23 >= 11) return "var(--risk-high)";
-  if (h.pedFatal_2021_23 >= 8) return "var(--risk-mid)";
+  if (h.crashFatalities >= 11) return "var(--risk-high)";
+  if (h.crashFatalities >= 8) return "var(--risk-mid)";
   return "var(--risk-low)";
 }
 
@@ -33,19 +33,19 @@ export default function LeftPanel({
 
   const totalCost = includedHotspots.reduce((s, h) => s + costOf(fundedByHotspot[h.id] || [], interventions), 0);
   const totalPrevented = includedHotspots.reduce((s, h) => s + preventedAt(h, fundedByHotspot[h.id] || [], interventions, cap), 0);
-  const totalFatal = includedHotspots.reduce((s, h) => s + h.pedFatal_2021_23, 0);
+  const totalFatal = includedHotspots.reduce((s, h) => s + h.crashFatalities, 0);
   const cityRiskPct = totalFatal > 0 ? (totalPrevented / totalFatal) * 100 : 0;
 
   const selected = hotspots.find((h) => h.id === selectedId);
   const selFunded = selected ? fundedByHotspot[selected.id] || [] : [];
   const selReduction = selected ? combinedReduction(selFunded, interventions, cap) : 0;
-  const selPrevented = selected ? selected.pedFatal_2021_23 * selReduction : 0;
+  const selPrevented = selected ? selected.crashFatalities * selReduction : 0;
 
   const overBudget = totalCost > budget;
 
   // Impact card is contextual: the selected location when one's picked, else city-wide.
   const impactPrevented = selected ? selPrevented : totalPrevented;
-  const impactOf = selected ? selected.pedFatal_2021_23 : totalFatal;
+  const impactOf = selected ? selected.crashFatalities : totalFatal;
   const impactRiskPct = selected ? selReduction * 100 : cityRiskPct;
   const impactEmpty = !selected && totalCost === 0;
 
@@ -110,7 +110,7 @@ export default function LeftPanel({
               </span>
               <span className="dot" style={{ background: riskColor(h, fundedByHotspot) }} />
               <span className="fatal" style={{ color: riskColor(h, fundedByHotspot) }}>
-                {h.pedFatal_2021_23}
+                {h.crashFatalities}
                 <Cite src="btp" />
               </span>
             </div>

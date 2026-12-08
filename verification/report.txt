@@ -1,5 +1,5 @@
 01_city_view.png — city view with map + left panel loaded.
-PASS: map hover popup visible. Text: "Veerasandra14 fatalities (2021–23)auto-detected: Unsafe"
+PASS: map hover popup visible. Text: "Veerasandra14 crash fatalities (BTP ranking)auto-detected: Unsafe"
 02_map_hover_popup.png saved.
 PASS: location detail panel visible after selecting Veerasandra.
 PASS: detection badge present in detail panel: "Unsafe"

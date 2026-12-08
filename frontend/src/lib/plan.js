@@ -27,7 +27,7 @@ export function costOf(fundedIds, interventions) {
 }
 
 export function preventedAt(hotspot, fundedIds, interventions, cap) {
-  return hotspot.pedFatal_2021_23 * combinedReduction(fundedIds, interventions, cap);
+  return hotspot.crashFatalities * combinedReduction(fundedIds, interventions, cap);
 }
 
 export function resolvedHighlights(fundedIds) {
@@ -44,7 +44,9 @@ export function resolvedHighlights(fundedIds) {
 // rupee, among options that still fit the remaining budget, recomputing
 // marginal value each round since combined reduction has diminishing
 // returns. Stops when nothing left fits. Works off the risk data in the
-// file (pedFatal counts + FHWA reduction %), not a predictive model.
+// file (crashFatalities counts + FHWA reduction %), not a predictive model.
+// crashFatalities is a BTP blackspot crash-fatality count, not confirmed
+// pedestrian-specific for every spot — see meta.honesty in the data file.
 export function optimiseAllocation(hotspots, interventions, budget, cap) {
   const funded = Object.fromEntries(hotspots.map((h) => [h.id, []]));
   let remaining = budget;
@@ -58,7 +60,7 @@ export function optimiseAllocation(hotspots, interventions, budget, cap) {
       for (const iv of interventions) {
         if (funded[h.id].includes(iv.id) || iv.cost_cr > remaining) continue;
         const next = combinedReduction([...funded[h.id], iv.id], interventions, cap);
-        const marginal = h.pedFatal_2021_23 * (next - current);
+        const marginal = h.crashFatalities * (next - current);
         const ratio = marginal / iv.cost_cr;
         if (marginal > 0 && (!best || ratio > best.ratio)) {
           best = { hotspotId: h.id, ivId: iv.id, ratio, cost: iv.cost_cr };
@@ -78,7 +80,7 @@ export function optimiseAllocation(hotspots, interventions, budget, cap) {
 // city-wide totals. Pure function of current funding state, so it's always
 // in sync with manual toggles or the optimiser.
 export function planReport(hotspots, interventions, fundedByHotspot, budget, cap) {
-  const byFatalDesc = [...hotspots].sort((a, b) => b.pedFatal_2021_23 - a.pedFatal_2021_23);
+  const byFatalDesc = [...hotspots].sort((a, b) => b.crashFatalities - a.crashFatalities);
   const rankById = Object.fromEntries(byFatalDesc.map((h, i) => [h.id, i + 1]));
 
   const locations = hotspots
@@ -88,9 +90,9 @@ export function planReport(hotspots, interventions, fundedByHotspot, budget, cap
       const funded = interventions.filter((iv) => fundedIds.includes(iv.id));
       const cost = costOf(fundedIds, interventions);
       const reduction = combinedReduction(fundedIds, interventions, cap);
-      const prevented = h.pedFatal_2021_23 * reduction;
+      const prevented = h.crashFatalities * reduction;
       const rationale =
-        `Ranked #${rankById[h.id]} of ${hotspots.length} by fatalities (${h.pedFatal_2021_23}) — ` +
+        `Ranked #${rankById[h.id]} of ${hotspots.length} by fatalities (${h.crashFatalities}) — ` +
         `funds a ${Math.round(reduction * 100)}% risk cut for ₹${cost.toFixed(2)} cr ` +
         `(${(prevented / cost).toFixed(1)} prevented per ₹ cr).`;
       return { hotspot: h, funded, cost, reduction, prevented, rationale };
@@ -100,7 +102,7 @@ export function planReport(hotspots, interventions, fundedByHotspot, budget, cap
 
   const totalCost = hotspots.reduce((s, h) => s + costOf(fundedByHotspot[h.id] || [], interventions), 0);
   const totalPrevented = hotspots.reduce((s, h) => s + preventedAt(h, fundedByHotspot[h.id] || [], interventions, cap), 0);
-  const totalFatal = hotspots.reduce((s, h) => s + h.pedFatal_2021_23, 0);
+  const totalFatal = hotspots.reduce((s, h) => s + h.crashFatalities, 0);
 
   return {
     locations,

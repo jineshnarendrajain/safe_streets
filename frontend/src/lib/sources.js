@@ -1,8 +1,8 @@
 export const SOURCES = {
   btp: {
     n: 1,
-    label: "Bengaluru Traffic Police / OpenCity, 2021–23",
-    url: "https://data.opencity.in/dataset/bengaluru-road-crashes-data",
+    label: "BTP 2023 blackspot crash-fatality ranking (all road users, via News Karnataka) — primary OpenCity dataset not browsable (bot-check wall)",
+    url: "https://newskarnataka.com/bengaluru/bengalurus-road-safety-crisis-north-division-leads-in-fatalities/28022025/",
   },
   ncrb: {
     n: 2,
@@ -22,4 +22,4 @@ export const SOURCES = {
 };
 
 export const METHOD_NOTE =
-  "Risk = BTP pedestrian fatalities 2021–23. Reduction = FHWA countermeasure effectiveness, combined (1 − Π(1−r)) and capped at 90%. Cost is indicative.";
+  "Risk = BTP blackspot crash-fatality count (all road users, 2023 ranking — not confirmed pedestrian-specific; 5 of 8 spots are unverified estimates, see each location's fatality source note). Reduction = FHWA countermeasure effectiveness, combined (1 − Π(1−r)) and capped at 90%. Cost is indicative.";

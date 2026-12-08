@@ -24,7 +24,7 @@ export default function PlanReport({ hotspots, interventions, fundedByHotspot, b
               <div className="metric prevented">
                 <div className="num">{Math.round(totals.prevented)}</div>
                 <div className="lab">fatal incidents prevented</div>
-                <div className="sub">of {totals.totalFatal} (2021–23)<Cite src="btp" /></div>
+                <div className="sub">of {totals.totalFatal} (BTP blackspot ranking)<Cite src="btp" /></div>
               </div>
               <div className="metric">
                 <div className="num">₹{totals.cost.toFixed(1)}cr</div>

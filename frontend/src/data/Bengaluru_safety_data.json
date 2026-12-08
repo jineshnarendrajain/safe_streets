@@ -2,15 +2,16 @@
   "meta": {
     "title": "Bengaluru Pedestrian Safety — planner data",
     "scope": "Whole city of Bengaluru. Module 1: road safety (pedestrians).",
-    "honesty": "Blackspot locations and city stats are real (BTP/NCRB). Coordinates approximate — geocode by name via Mapbox at startup, fall back to seed lat/lon. Fatality counts exact for 4 spots (BTP 2021-23), est for others (est:true). Effectiveness: FHWA (US-derived). Costs: indicative; BBMP Schedule of Rates pending.",
+    "honesty": "Blackspot locations are real, named BTP corridors (confirmed against public reporting on the BTP 2023 Road Safety Report — see sources.blackspot_ranking_2023). crashFatalities is exact for 3 spots (veer/summ/byat) but IS NOT pedestrian-specific: it is BTP's all-road-user crash-fatality count at that blackspot for 2023, not a 2021-23 pedestrian-only count — no published per-spot pedestrian breakdown was found (data.opencity.in's primary dataset is behind a bot-check wall this project did not try to bypass). The other 5 spots' crashFatalities are unverified estimates (est:true) of unconfirmed methodology — treat them the same way. cityStats.pedestrianDeaths2023 IS a genuine pedestrian-specific citywide figure (NCRB). Coordinates approximate — geocode by name via Mapbox at startup, fall back to seed lat/lon; not GPS-surveyed. Effectiveness: FHWA (US-derived, and published for pedestrian countermeasures specifically — applied here to a per-spot count that is not confirmed pedestrian-only, a known mismatch). Costs: indicative; BBMP Schedule of Rates pending.",
     "sources": {
-      "blackspots_fatalities": "Bengaluru Traffic Police / OpenCity — https://data.opencity.in/dataset/bengaluru-road-crashes-data",
-      "ncrb_pedestrian": "https://www.thenewsminute.com/karnataka/292-pedestrian-deaths-in-bengaluru-highest-in-2023-ncrb",
+      "blackspots_fatalities": "Bengaluru Traffic Police / OpenCity (primary dataset, blocked to automated access by a bot-check wall) — https://data.opencity.in/dataset/bengaluru-road-crashes-data",
+      "blackspot_ranking_2023": "News Karnataka, 28 Feb 2025, citing the BTP 2023 Road Safety Report — 'Top 5 Crash Blackspots (2023)': Veerasandra Bus Stop (14), Byatarayanapura Junction (11), Summanahalli Junction (11), Sadahalli Gate (10), Yelahanka Air Force Station Bus Stop (8) — all-road-user fatalities, not pedestrian-only — https://newskarnataka.com/bengaluru/bengalurus-road-safety-crisis-north-division-leads-in-fatalities/28022025/",
+      "ncrb_pedestrian": "NCRB, Accidental Deaths & Suicides in India 2023 (via TheNewsMinute, 1 Oct 2025): 292 pedestrian deaths in Bengaluru in 2023, highest among 53 Indian cities — https://www.thenewsminute.com/karnataka/292-pedestrian-deaths-in-bengaluru-highest-in-2023-ncrb",
       "effectiveness": "FHWA — https://highways.dot.gov/safety/pedestrian-bicyclist/safety-tools/toolbox-countermeasures-and-their-potential-effectiveness"
     }
   },
   "cityStats": {
-    "pedestrianDeaths2023": 282,
+    "pedestrianDeaths2023": 292,
     "ncrbRank": "#1 Indian city (NCRB 2023)",
     "officialBlackspots": 64
   },
@@ -22,7 +23,8 @@
       "road": "Hosur Rd, Electronic City",
       "lat": 12.842,
       "lon": 77.667,
-      "pedFatal_2021_23": 14,
+      "crashFatalities": 14,
+      "fatalitySource": "All-road-user crash fatalities, BTP 2023 blackspot ranking (\"Veerasandra Bus Stop\") — not pedestrian-specific; see meta.sources.blackspot_ranking_2023",
       "est": false,
       "verify": false,
       "detection": {
@@ -87,7 +89,8 @@
       "road": "Magadi Rd",
       "lat": 13.013,
       "lon": 77.527,
-      "pedFatal_2021_23": 11,
+      "crashFatalities": 11,
+      "fatalitySource": "All-road-user crash fatalities, BTP 2023 blackspot ranking (\"Summanahalli Junction\") — not pedestrian-specific; see meta.sources.blackspot_ranking_2023",
       "est": false,
       "verify": false
     },
@@ -98,7 +101,8 @@
       "road": "Ballari Rd",
       "lat": 13.058,
       "lon": 77.592,
-      "pedFatal_2021_23": 11,
+      "crashFatalities": 11,
+      "fatalitySource": "All-road-user crash fatalities, BTP 2023 blackspot ranking (\"Byatarayanapura Junction\") — not pedestrian-specific; see meta.sources.blackspot_ranking_2023",
       "est": false,
       "verify": false
     },
@@ -109,7 +113,8 @@
       "road": "Mysore Rd",
       "lat": 12.907,
       "lon": 77.483,
-      "pedFatal_2021_23": 8,
+      "crashFatalities": 8,
+      "fatalitySource": "Named as a real BTP high-risk corridor (\"Kengeri Circle, Mysore Road\" — meta.sources.blackspot_ranking_2023), but no fatality figure for this spot found in public reporting; unverified estimate",
       "est": true,
       "verify": false
     },
@@ -120,7 +125,8 @@
       "road": "Mysore Rd",
       "lat": 12.927,
       "lon": 77.519,
-      "pedFatal_2021_23": 7,
+      "crashFatalities": 7,
+      "fatalitySource": "Named as a real BTP high-risk corridor (\"Raja Rajeshwari Nagar Arch\" — meta.sources.blackspot_ranking_2023), but no fatality figure for this spot found in public reporting; unverified estimate",
       "est": true,
       "verify": false
     },
@@ -131,7 +137,8 @@
       "road": "Ballari Rd",
       "lat": 13.101,
       "lon": 77.596,
-      "pedFatal_2021_23": 7,
+      "crashFatalities": 7,
+      "fatalitySource": "Close to, but not identical to, the BTP 2023 figure for \"Yelahanka Air Force Station Bus Stop\" (8) in meta.sources.blackspot_ranking_2023 — this value is an unconfirmed estimate, not an independent count",
       "est": true,
       "verify": true
     },
@@ -142,7 +149,8 @@
       "road": "Bellary Rd service",
       "lat": 13.106,
       "lon": 77.615,
-      "pedFatal_2021_23": 6,
+      "crashFatalities": 6,
+      "fatalitySource": "Named as a real BTP high-risk corridor (\"Kogilu Cross\" — meta.sources.blackspot_ranking_2023), but no fatality figure for this spot found in public reporting; unverified estimate",
       "est": true,
       "verify": true
     },
@@ -153,7 +161,8 @@
       "road": "Doddaballapura Rd",
       "lat": 13.168,
       "lon": 77.606,
-      "pedFatal_2021_23": 6,
+      "crashFatalities": 6,
+      "fatalitySource": "Named as a real BTP high-risk corridor (\"Meenakunte Bus Stop\" — meta.sources.blackspot_ranking_2023), but no fatality figure for this spot found in public reporting; unverified estimate",
       "est": true,
       "verify": true
     }
@@ -197,7 +206,7 @@
     }
   ],
   "model": {
-    "comment": "risk = pedFatal. combined reduction at a spot = 1 - product(1 - r_i), capped 0.90. prevented = pedFatal * combinedReduction. Optimiser = greedy by marginal prevented / cost until budget spent.",
+    "comment": "risk = crashFatalities (BTP blackspot ranking; not confirmed pedestrian-specific, see meta.honesty). combined reduction at a spot = 1 - product(1 - r_i), capped 0.90. prevented = crashFatalities * combinedReduction. Optimiser = greedy by marginal prevented / cost until budget spent.",
     "cap": 0.9
   }
 }

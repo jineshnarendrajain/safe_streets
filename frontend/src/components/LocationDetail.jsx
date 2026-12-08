@@ -5,8 +5,8 @@ const TOKEN_MISSING = !MAPBOX_TOKEN || MAPBOX_TOKEN === "your_token_here";
 
 function riskColor(hotspot, fundedIds) {
   if (fundedIds.length > 0) return "var(--funded)";
-  if (hotspot.pedFatal_2021_23 >= 11) return "var(--risk-high)";
-  if (hotspot.pedFatal_2021_23 >= 8) return "var(--risk-mid)";
+  if (hotspot.crashFatalities >= 11) return "var(--risk-high)";
+  if (hotspot.crashFatalities >= 8) return "var(--risk-mid)";
   return "var(--risk-low)";
 }
 
@@ -32,11 +32,12 @@ export default function LocationDetail({ hotspot, interventions, fundedIds }) {
       <div className="detail-row"><span>Division</span><b>{hotspot.division}</b></div>
       <div className="detail-row"><span>Road</span><b>{hotspot.road}</b></div>
       <div className="detail-row">
-        <span>Fatalities 2021–23</span>
+        <span>Crash fatalities (BTP blackspot ranking)</span>
         <b style={{ color: riskColor(hotspot, fundedIds) }}>
-          {hotspot.pedFatal_2021_23}{hotspot.est ? " (est.)" : ""}<Cite src="btp" />
+          {hotspot.crashFatalities}{hotspot.est ? " (est.)" : ""}<Cite src="btp" />
         </b>
       </div>
+      {hotspot.fatalitySource && <p className="detection-note">{hotspot.fatalitySource}</p>}
 
       {hotspot.detection && (
         <>

@@ -28,7 +28,7 @@ function spotsGeoJSON(hotspots, fundedByHotspot) {
         id: h.id,
         name: h.name,
         division: h.division,
-        fatal: h.pedFatal_2021_23,
+        fatal: h.crashFatalities,
         funded: (fundedByHotspot[h.id] || []).length > 0,
         detectionBand: h.detection?.band ?? null,
       },
@@ -166,7 +166,7 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
       popupRef.current = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 14 })
         .setLngLat(f.geometry.coordinates)
         .setHTML(
-          `<div class="map-popup"><b>${f.properties.name}</b><br/>${f.properties.fatal} fatalities (2021–23)` +
+          `<div class="map-popup"><b>${f.properties.name}</b><br/>${f.properties.fatal} crash fatalities (BTP ranking)` +
             (f.properties.detectionBand
               ? `<br/><span class="popup-detection">auto-detected: ${f.properties.detectionBand}</span>`
               : "") +
@@ -271,7 +271,7 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
             <span className="legend-swatch legend-swatch-funded" />
             <span>Funded</span>
           </div>
-          <p className="legend-caption">Marker size = pedestrian fatalities.</p>
+          <p className="legend-caption">Marker size = crash fatalities (BTP blackspot ranking, not pedestrian-specific).</p>
         </div>
       )}
     </>
