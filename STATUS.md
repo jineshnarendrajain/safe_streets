@@ -1,11 +1,127 @@
 # Status — Safe Streets
 
-Two sessions: the original unattended build (2026-12-09, tasks 1–5 of
-`CLAUDE_CODE_BRIEF.md`), and this follow-up pass (2026-12-09, later the same
-day) closing out what the first session flagged as unverified. This file
-describes the current state; see git log for the blow-by-blow.
+Three sessions, all 2026-12-09: the original unattended build (tasks 1–5 of
+`CLAUDE_CODE_BRIEF.md`), a follow-up pass closing out what that session
+flagged as unverified, and this debugging + data-integrity pass closing out
+what *that* pass flagged as unverified (principally: the mislabeled
+fatality figures, and no edge-case/mobile testing). This file describes the
+current state; see git log for the blow-by-blow.
 
-## Follow-up pass — what's now verified that wasn't before
+## Debugging + data-integrity pass (latest)
+
+### 1. Data integrity — relabeled, not invented
+
+Tried the headless browser against the primary source first, per the ask:
+`data.opencity.in` is behind a genuine Cloudflare bot-check wall ("Performing
+security verification") — a real CAPTCHA, so per policy this was not
+attempted to be bypassed, and that source stays unreachable. Directly
+fetched `newskarnataka.com`'s article citing the BTP 2023 Road Safety Report
+instead (confirming, firsthand this time, what the previous pass only
+inferred from search snippets): its "Top 5 Crash Blackspots (2023)" list is
+**Veerasandra Bus Stop (14), Byatarayanapura Junction (11), Summanahalli
+Junction (11)**, Sadahalli Gate (10), Yelahanka Air Force Station Bus Stop
+(8) — all-road-user fatalities for calendar year 2023. No source reached
+breaks any of the 8 locations down by pedestrian-only fatalities. Per the
+brief: relabeled honestly rather than invented a pedestrian number.
+
+- `pedFatal_2021_23` → **`crashFatalities`**, renamed everywhere (data file,
+  `lib/plan.js`'s math, every component) — the old name overclaimed
+  "pedestrian" for all 8 hotspots, not just the 3 now confirmed mismatched.
+- Added a per-hotspot `fatalitySource` string: exact citation + mismatch
+  note for the 3 confirmed spots; "close but uncorroborated" for Yelahanka
+  (dataset says 7, source says 8 for the same named stop); "named BTP
+  corridor, no fatality figure found" for the remaining 4.
+- Fixed `meta.honesty`: was claiming 4 "exact" spots (only 3 exist) and
+  "pedestrian" (not confirmed) — rewritten to say what's actually known.
+- `cityStats.pedestrianDeaths2023`: **282 → 292** — the NCRB figure the file
+  already cited in its own `meta.sources`, re-confirmed by directly fetching
+  that article again this session. This number IS genuinely
+  pedestrian-specific, unlike the per-spot `crashFatalities`.
+- Propagated the corrected labels everywhere the old ones appeared: map
+  popup ("crash fatalities (BTP ranking)"), location detail panel (+ its
+  new `fatalitySource` note), map legend caption, plan report, the Sources
+  panel's method note, and the `btp` citation itself — which now links to
+  the reachable News Karnataka article instead of the CAPTCHA-walled
+  OpenCity page every clicking user would otherwise have hit.
+- Verified with Playwright after the change: clean build, all UI checks
+  pass with the new labels visibly rendering correctly, zero console errors.
+
+**Still open, unchanged from the last pass:** no pedestrian-only per-spot
+breakdown exists in any source reached. If someone gets human access to the
+primary OpenCity/BTP dataset (past its bot-check), that's the one thing that
+could still upgrade these 3 figures from "relabeled, real number, wrong
+metric" to "confirmed pedestrian-specific" or correct them outright.
+
+### 2. Optimiser / combined-reduction math — verified, no bugs found
+
+`frontend/scripts/test_plan_math.mjs` (run via `npm test`; no test
+framework in this project, so a standalone `node:assert` script) exercises
+`lib/plan.js` against: budget 0, an empty hotspot list (none selected), a
+single intervention, the 0.90 cap (funding every intervention at a spot
+caps combined reduction at exactly 0.90; uncapped product would be ~98.7%),
+prevented ≤ crashFatalities for every real hotspot funding everything,
+budgets from 0 to 50cr never overspent, a budget far above total possible
+cost still terminates and correctly stops funding a spot once its reduction
+hits the cap, and both `optimiseAllocation` and `planReport`'s ranking are
+deterministic across repeated runs. **All 13 checks pass.** No bugs in the
+math — the only failure was a floating-point strict-equality assertion in
+the test itself, fixed with an epsilon before the final run.
+
+### 3. UI robustness — desktop clean throughout; 4 real mobile bugs found and fixed
+
+`frontend/scripts/verify_responsive.mjs` clicks through map popup → detail
+panel → Detection-proof modal → budget run → plan report at 1440×900 and a
+390×844 mobile viewport, checking console/page errors, horizontal overflow,
+and citation links. Desktop: zero issues at every step, every pass.
+
+Mobile had real, reproducible breakage — all fixed, all re-verified after:
+1. **The 3-zone layout overflowed badly** (fixed 300px side columns in a
+   390px viewport; `scrollWidth` 476–600 vs `clientWidth` 390). Added a
+   `max-width: 760px` breakpoint that stacks sidebar/map/detail instead of
+   a full responsive redesign — out of scope; this was always a
+   laptop-scoped MVP per `build_spec.md`.
+2. **The map's city view cropped Veerasandra out of the frame entirely** on
+   a short mobile map pane — confirmed via `map.project()` returning a
+   y-coordinate past the canvas height. The fixed `center`+`zoom` was tuned
+   for a wide desktop pane. Replaced it with `map.fitBounds()` over the
+   actual hotspot coordinates (at initial load and "return to city view") —
+   more correct than a magic number regardless of aspect ratio, not a
+   mobile-only patch.
+3. **The map legend overlay (no interactive elements inside it) could sit
+   over a marker** on a short pane and swallow the hover meant for the map
+   underneath. Gave it `pointer-events: none`.
+4. **Found while screenshotting the plan report**: its 4-stat hero row
+   (4 equal `1fr` columns) overflowed uncropped at 390px, and a longer
+   location name wrapping to 2 lines overlapped the row's `nowrap` figures
+   text. Both fixed in the same breakpoint (2×2 grid; figs drop to their
+   own line when the name wraps).
+
+Final state: **zero console/page errors, zero horizontal overflow, zero
+broken links, both viewports.** Screenshots:
+`verification/resp_{desktop,mobile}_0{1-6}_*.png` + `*_report.txt`;
+`verification/01-07_*.png` refreshed too since `fitBounds` changes the city
+view's exact camera framing.
+
+### 4. Detection sanity — zero drift
+
+Re-ran `detect.py` + `export_frontend.py` on the same 4-image comparison
+set. Bands and scores are **byte-identical** to what the last pass
+documented (`git status` showed no diff at all after re-running):
+
+| Image | Score | Band |
+|---|---|---|
+| `blackspot_vendor_road` | 35.5 | **Unsafe** |
+| `blackspot_brigade_road` | 67.0 | At-risk |
+| `good_church_street` | 72.5 | **Safe** |
+| `good_church_street_construction` | 75.0 | **Safe** |
+
+Expected — nothing in `detection/` was touched this pass — but worth
+confirming directly rather than assuming: the pipeline is deterministic
+(fixed model weights, no randomness in the rulebook math), so this also
+doubles as a regression check that the data-integrity/UI changes above
+didn't accidentally touch anything detection-related.
+
+## Original follow-up pass (previous session)
 
 ### 1. Visual UI verification — done, with a real headless browser
 
@@ -170,22 +286,31 @@ them, so I left them untouched.
   detection data/images from `outputs/results.json`.
 - `cd frontend && npm run build` — clean, no errors, after every change
   this pass.
-- `cd frontend && node scripts/verify_ui.mjs` / `verify_polish.mjs` (needs
-  the dev server running and Playwright's Chromium installed via
-  `npx playwright install chromium`) — headless-browser checks, screenshots
-  to `verification/`.
+- `cd frontend && node scripts/verify_ui.mjs` / `verify_polish.mjs` /
+  `verify_responsive.mjs` (needs the dev server running and Playwright's
+  Chromium installed via `npx playwright install chromium`) —
+  headless-browser checks, screenshots to `verification/`.
+- `cd frontend && npm test` — standalone `node:assert` checks on the
+  optimiser/combined-reduction math (no test framework in this project).
 
-## Still open / next (updated)
+## Still open / next (updated after the debugging + data-integrity pass)
 
-- **Verify the metric-mislabeling finding above against the primary
-  OpenCity/BTP dataset** (automated fetch is 403'd; needs a human download
-  or an authenticated/allowed path) — the single highest-value thing left
-  to check, since it bears on whether the planner's core risk numbers mean
-  what the UI says they mean.
-- Resolve the `meta.honesty` "4 spots" vs. 3 `est:false` hotspots
-  discrepancy, and reconcile `cityStats.pedestrianDeaths2023` (282) against
-  one named, chosen source (287 BTP-reported or 292 NCRB) rather than an
-  unsourced third number.
+- ~~Verify the metric-mislabeling finding against the primary OpenCity/BTP
+  dataset~~ — tried again this pass with a real headless browser; it's
+  behind a genuine Cloudflare CAPTCHA, not a simple 403, so this stays
+  unreachable to automation without violating the "don't bypass
+  bot-detection" rule. **Resolved by relabeling instead** (see this pass's
+  §1) — `crashFatalities` + `fatalitySource` now say exactly what's known
+  and what isn't, rather than claiming "pedestrian" without support. Only a
+  human with non-automated access to the primary dataset could still
+  upgrade this from "relabeled" to "confirmed."
+- ~~Resolve the `meta.honesty` "4 spots" vs. 3 `est:false` hotspots
+  discrepancy~~ — fixed this pass.
+- ~~Reconcile `cityStats.pedestrianDeaths2023`~~ — fixed this pass: 292
+  (NCRB), the dataset's own already-cited source.
+- ~~Desktop/mobile click-through, overflow, dead controls~~ — done this
+  pass (§3); desktop was clean throughout, 4 mobile bugs found and fixed.
+- ~~Optimiser edge cases~~ — done this pass (§2); 13 assertions, all pass.
 - Real blackspot photos (Mapillary/Street View API) in place of the
   representative set; real OSM `highway=*` lookups to replace `detect.py`'s
   hand-supplied `ROAD_CONTEXT`.
