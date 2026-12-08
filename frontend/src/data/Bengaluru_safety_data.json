@@ -1,0 +1,32 @@
+{
+  "meta": {
+    "title": "Bengaluru Pedestrian Safety — planner data",
+    "scope": "Whole city of Bengaluru. Module 1: road safety (pedestrians).",
+    "honesty": "Blackspot locations and city stats are real (BTP/NCRB). Coordinates approximate — geocode by name via Mapbox at startup, fall back to seed lat/lon. Fatality counts exact for 4 spots (BTP 2021-23), est for others (est:true). Effectiveness: FHWA (US-derived). Costs: indicative; BBMP Schedule of Rates pending.",
+    "sources": {
+      "blackspots_fatalities": "Bengaluru Traffic Police / OpenCity — https://data.opencity.in/dataset/bengaluru-road-crashes-data",
+      "ncrb_pedestrian": "https://www.thenewsminute.com/karnataka/292-pedestrian-deaths-in-bengaluru-highest-in-2023-ncrb",
+      "effectiveness": "FHWA — https://highways.dot.gov/safety/pedestrian-bicyclist/safety-tools/toolbox-countermeasures-and-their-potential-effectiveness"
+    }
+  },
+  "cityStats": { "pedestrianDeaths2023": 282, "ncrbRank": "#1 Indian city (NCRB 2023)", "officialBlackspots": 64 },
+  "hotspots": [
+    { "id": "veer", "name": "Veerasandra", "division": "South", "road": "Hosur Rd, Electronic City", "lat": 12.842, "lon": 77.667, "pedFatal_2021_23": 14, "est": false, "verify": false },
+    { "id": "summ", "name": "Summanahalli Jn", "division": "West", "road": "Magadi Rd", "lat": 13.013, "lon": 77.527, "pedFatal_2021_23": 11, "est": false, "verify": false },
+    { "id": "byat", "name": "Byatarayanapura", "division": "North", "road": "Ballari Rd", "lat": 13.058, "lon": 77.592, "pedFatal_2021_23": 11, "est": false, "verify": false },
+    { "id": "keng", "name": "Kengeri", "division": "West", "road": "Mysore Rd", "lat": 12.907, "lon": 77.483, "pedFatal_2021_23": 8, "est": true, "verify": false },
+    { "id": "rrna", "name": "RR Nagar Arch", "division": "West", "road": "Mysore Rd", "lat": 12.927, "lon": 77.519, "pedFatal_2021_23": 7, "est": true, "verify": false },
+    { "id": "yela", "name": "Yelahanka", "division": "North", "road": "Ballari Rd", "lat": 13.101, "lon": 77.596, "pedFatal_2021_23": 7, "est": true, "verify": true },
+    { "id": "kogi", "name": "Kogilu Cross", "division": "North", "road": "Bellary Rd service", "lat": 13.106, "lon": 77.615, "pedFatal_2021_23": 6, "est": true, "verify": true },
+    { "id": "meen", "name": "Meenakunte", "division": "North", "road": "Doddaballapura Rd", "lat": 13.168, "lon": 77.606, "pedFatal_2021_23": 6, "est": true, "verify": true }
+  ],
+  "interventions": [
+    { "id": "table",  "label": "Raised crossing", "crashReduction": 0.33, "cost_cr": 0.15 },
+    { "id": "signal", "label": "Signal + ped phase", "crashReduction": 0.34, "cost_cr": 0.30 },
+    { "id": "light",  "label": "Street lighting", "crashReduction": 0.25, "cost_cr": 0.40 },
+    { "id": "median", "label": "Median + refuge island", "crashReduction": 0.40, "cost_cr": 0.80 },
+    { "id": "foot",   "label": "Continuous footpath", "crashReduction": 0.55, "cost_cr": 1.50 },
+    { "id": "grade",  "label": "Skywalk (grade-separated)", "crashReduction": 0.86, "cost_cr": 8.00 }
+  ],
+  "model": { "comment": "risk = pedFatal. combined reduction at a spot = 1 - product(1 - r_i), capped 0.90. prevented = pedFatal * combinedReduction. Optimiser = greedy by marginal prevented / cost until budget spent.", "cap": 0.90 }
+}

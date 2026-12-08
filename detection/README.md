@@ -1,0 +1,125 @@
+# Detection — street imagery → safe/at-risk/unsafe verdict
+
+A proof-of-concept pipeline: street photo → pre-trained semantic segmentation
+→ the 9 safe-street criteria (`../frontend/src/data/safe-street-criteria.md`)
+→ a pass/fail/needs-review scorecard → **Safe / At-risk / Unsafe**.
+
+The model *names what it sees* (sidewalk, road, person, crossing, pole); the
+rulebook *decides* safe or unsafe. No training — pre-trained weights only.
+
+## Run
+
+```
+pip install -r requirements.txt
+python detect.py --input input_images --output outputs
+```
+
+First run downloads `facebook/mask2former-swin-large-mapillary-vistas-semantic`
+(~900 MB) from Hugging Face. CPU-only; ~3s/image after that on a laptop.
+
+Outputs in `outputs/`:
+- `<name>_annotated.png` — sidewalk tinted green, vehicles amber, pedestrians
+  red, crossing markings blue.
+- `<name>_scorecard.png` — per-criterion pass/fail/needs-review + the band.
+- `results.json` — the same data as structured JSON (signals + rulebook +
+  verdict per image) — this is the interface the frontend / a future API
+  consumes (see "Going live" below).
+- `comparison.png` — blackspot vs. good-street scores side by side, the proof
+  figure for task 4 of the build brief.
+
+## Architecture (single source of truth)
+
+- `segmentation.py` — loads the model once, runs it on a `PIL.Image`, returns
+  a per-pixel class map.
+- `signals.py` — class map → the aggregate-area signals the rulebook needs
+  (sidewalk share, buffer share, vehicle-on-footpath share, person-on-road
+  share, crossing/lighting presence). Judges on **region area**, not
+  per-pixel confidence, per the build brief.
+- `rulebook.py` — **the one place** the 9 criteria, their cut-offs and
+  weights live. `detect.py` (batch) imports it; a future FastAPI endpoint
+  (`POST {image|location} → verdict`) would import the exact same module, so
+  the tool and the detector never disagree.
+- `detect.py` — the CLI: wires the above together, renders the overlays and
+  `results.json`.
+
+## The rulebook
+
+| # | Criterion | Signal | Weight | Source |
+|---|---|---|---|---|
+| 1 | Footpath present | sidewalk-class share of the lower frame | 15 | IRC:103 / iRAP |
+| 2 | Footpath width (proxy) | same share, higher = wider | 8 | IRC:103 §6.1.5.2 |
+| 3 | Not obstructed | vehicle pixels inside the footpath's own column-zone | 10 | IRC:103 |
+| 4 | Separation from traffic | kerb/barrier/vegetation share of lower frame | 18 | iRAP |
+| 5 | Safe crossing | crosswalk-marking pixels anywhere in frame | 12 | iRAP / IRC |
+| 6 | People not in carriageway | person pixels inside the road's column-zone | 12 | risk signal |
+| 7 | Lighting | street-light/pole pixels (daytime proxy — always partial) | 5 | IS 1944 |
+| 8 | Speed / lanes | **not assessed** — needs OSM road class/limit, not this image | 15 | iRAP |
+| 9 | Sight lines | vehicle clutter share of lower frame | 5 | iRAP |
+
+Exact cut-offs and the pass/fail/needs-review bands are in `rulebook.py`
+(`CUTOFFS`). Needs-review is a valid output — used whenever a criterion can't
+honestly be read from one still frame (crossing markings and lighting, almost
+always; obstruction, when there's no footpath to judge it on).
+
+**Critical-fail cap:** a "people walking in the carriageway" fail caps the
+band at *At-risk* even if other criteria pass, and forces *Unsafe* when
+there's also no footpath at all — people already forced into traffic is the
+primary pedestrian-death mechanism, so one lucky median strip elsewhere in
+frame shouldn't read as "Safe." This is the one deliberate rule layered on
+top of the plain weighted score.
+
+## Calibration result (this comparison set)
+
+| Image | Score | Band |
+|---|---|---|
+| `blackspot_vendor_road` | 32.5 | **Unsafe** |
+| `blackspot_brigade_road` | 68.0 | At-risk |
+| `good_church_street_construction` | 72.0 | At-risk |
+| `good_church_street` | 80.0 | **Safe** |
+
+The blackspot set reads worse than the good-street set — the pipeline
+discriminates. `blackspot_brigade_road` doesn't clear into "Unsafe" on its
+own (there's some infrastructure in frame; the danger is crowding, which the
+critical-fail cap catches instead), and `good_church_street_construction`
+doesn't clear into "Safe" — both are documented limitations below, not
+tuned away.
+
+## Honest scope — read before citing a number from this
+
+- **Pre-trained model, 4 images, daytime only.** A POC, not a city-scale
+  result. Mapillary Vistas is trained mostly on cleaner Western street
+  imagery — expect it to be less confident on cluttered Bengaluru scenes
+  (small sidewalks, informal vendors, mixed traffic). That's a real finding,
+  not a bug to hide; it's the reason "needs-review" exists as a band at all.
+- **None of the 4 images are photographed at the real BTP blackspot
+  coordinates** in `Bengaluru_safety_data.json` — see `input_images/SOURCES.md`.
+  They're representative Bengaluru street photography standing in for the
+  real thing, as the build brief explicitly allows. Swapping in real
+  blackspot photos later needs no pipeline change.
+- **Lighting (7) and speed/lanes (8) are structurally partial.** Lighting is
+  a weak daytime proxy (pole/street-light visibility, not lux); speed/lanes
+  needs OSM road-class/limit data this POC doesn't fetch — it's always
+  `needs_review` with a fixed, honest note, never fabricated.
+- **A known false-positive mode:** `good_church_street_construction` reads
+  At-risk partly because pedestrians walking on the pedestrianized,
+  car-free carriageway get flagged by the "people in carriageway" signal —
+  the model has no way to tell a traffic-calmed/car-free street surface from
+  an ordinary trafficked road. Worth fixing with road-class context (OSM)
+  before trusting this criterion on pedestrianized streets.
+- **Column-zone proxies (obstruction, people-on-road) are an aggregate-area
+  heuristic**, not precise geometric overlap — matches the build brief's
+  explicit instruction to judge by region area, not per-pixel certainty, but
+  it means a vehicle elsewhere in frame, far from the actual footpath, won't
+  be miscounted — the trade-off is coarser localisation.
+- **Full hit-rate validation across many blackspots is next-semester work**
+  (see `CLAUDE_CODE_BRIEF.md`). This is 4 images proving the pipeline
+  discriminates, not a calibrated detector.
+
+## Going live (next semester)
+
+Swap the batch loop in `detect.py` for a `POST {lat, lon} or {image} →
+verdict` FastAPI endpoint that calls `segmentation.segment()` +
+`rulebook.apply_rulebook()` on one image fetched from an imagery API
+(Mapillary/Street View) instead of a folder — `signals.py` and `rulebook.py`
+don't change at all, which is the point of keeping them separate from the
+CLI wrapper.

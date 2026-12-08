@@ -1,0 +1,52 @@
+import Cite from "./Cite.jsx";
+
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN;
+const TOKEN_MISSING = !MAPBOX_TOKEN || MAPBOX_TOKEN === "your_token_here";
+
+function riskColor(hotspot, fundedIds) {
+  if (fundedIds.length > 0) return "var(--funded)";
+  if (hotspot.pedFatal_2021_23 >= 11) return "var(--risk-high)";
+  if (hotspot.pedFatal_2021_23 >= 8) return "var(--risk-mid)";
+  return "var(--risk-low)";
+}
+
+function staticMapUrl(hotspot) {
+  return (
+    `https://api.mapbox.com/styles/v1/mapbox/satellite-streets-v12/static/` +
+    `pin-s+e00(${hotspot.lon},${hotspot.lat})/${hotspot.lon},${hotspot.lat},16.5,0/480x320@2x` +
+    `?access_token=${MAPBOX_TOKEN}`
+  );
+}
+
+export default function LocationDetail({ hotspot, interventions, fundedIds }) {
+  const ranked = [...interventions].sort((a, b) => b.crashReduction - a.crashReduction);
+
+  return (
+    <div className="detail-pane">
+      {!TOKEN_MISSING && (
+        <img className="detail-img" src={staticMapUrl(hotspot)} alt={`${hotspot.name} satellite view`} />
+      )}
+
+      <h3>{hotspot.name}{hotspot.verify && <span className="verify-dot" title="location needs final verification" />}</h3>
+
+      <div className="detail-row"><span>Division</span><b>{hotspot.division}</b></div>
+      <div className="detail-row"><span>Road</span><b>{hotspot.road}</b></div>
+      <div className="detail-row">
+        <span>Fatalities 2021–23</span>
+        <b style={{ color: riskColor(hotspot, fundedIds) }}>
+          {hotspot.pedFatal_2021_23}{hotspot.est ? " (est.)" : ""}<Cite src="btp" />
+        </b>
+      </div>
+
+      <h4>Recommended fixes</h4>
+      <ul className="fix-list">
+        {ranked.map((iv) => (
+          <li key={iv.id} className={fundedIds.includes(iv.id) ? "funded" : ""}>
+            <span>{fundedIds.includes(iv.id) ? "✓ " : ""}{iv.label}</span>
+            <b>−{Math.round(iv.crashReduction * 100)}%<Cite src="fhwa" /></b>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
