@@ -20,62 +20,103 @@ _VALUE = {PASS: 1.0, NEEDS_REVIEW: 0.5, FAIL: 0.0}
 CARRIAGEWAY = "carriageway"        # ordinary trafficked road (default)
 SHARED_SURFACE = "shared_surface"  # pedestrian-priority / traffic-calmed street (OSM highway=pedestrian/living_street) — walking on it is by design, not exposure
 
-# weight = how much each criterion counts toward the 0-100 score (iRAP-style:
-# separation + speed/lanes weigh most). Sums to 100.
+# weight = how much each criterion counts toward the 0-100 score, re-derived
+# from iRAP Star Rating logic rather than chosen by feel. iRAP's own pedestrian
+# methodology treats operating SPEED as the master variable (a street is
+# effectively 5-star regardless of other features at <=30 km/h, because the
+# human body tolerates ~30 km/h impacts) and SEPARATION as the mechanism that
+# offsets speed risk when speed itself can't be lowered — see
+# frontend/src/data/safe-street-criteria.md ("The master variable is speed...
+# Full physical separation ... can offset speed") and WHO/Rosén & Sander 2009
+# (+1% mean speed -> ~+4% fatal crashes). Those two are weighted highest; the
+# rest follow iRAP's pedestrian factsheet ordering (crossing > presence >
+# exposure > obstruction > width > sight-lines), with lighting weighted to the
+# confidence of this POC's signal (a weak daytime proxy), not to lighting's
+# real-world importance at night. Sums to 100.
 CRITERIA = [
     {
-        "id": "footpath_present",
-        "name": "Continuous footpath",
-        "source": "IRC:103 / iRAP",
-        "weight": 15,
-    },
-    {
-        "id": "footpath_width",
-        "name": "Adequate footpath width (proxy)",
-        "source": "IRC:103 §6.1.5.2",
-        "weight": 8,
-    },
-    {
-        "id": "not_obstructed",
-        "name": "Footpath not obstructed",
-        "source": "IRC:103",
-        "weight": 10,
+        "id": "speed_lanes",
+        "name": "Speed / lane count",
+        "source": "iRAP — from OSM road class, not this image",
+        "weight": 22,
+        "weight_rationale": "iRAP's master variable: operating speed is the single strongest "
+            "predictor of pedestrian fatality risk (WHO 2004; Rosen & Sander 2009: +1% mean "
+            "speed -> ~+4% fatal crashes). Weighted highest even though this POC can't assess "
+            "it from one image (needs OSM speed limit/road class) -- always needs_review here, "
+            "never fabricated as pass/fail; the weight records how much it would dominate once "
+            "wired to real OSM data.",
     },
     {
         "id": "separation",
         "name": "Separation from fast traffic",
         "source": "iRAP",
-        "weight": 18,
+        "weight": 20,
+        "weight_rationale": "iRAP: physical separation (footpath + kerb/buffer/barrier) is the "
+            "primary mechanism that offsets speed risk when speed can't be reduced -- second "
+            "only to speed in the Star Rating logic.",
     },
     {
         "id": "safe_crossing",
         "name": "Safe crossing marking present",
         "source": "iRAP / IRC:103",
-        "weight": 12,
+        "weight": 14,
+        "weight_rationale": "iRAP's crossing factor: unsafe or absent crossings at desire lines "
+            "are a major share of pedestrian deaths at junctions and mid-block, per the iRAP "
+            "pedestrian factsheet.",
+    },
+    {
+        "id": "footpath_present",
+        "name": "Continuous footpath",
+        "source": "IRC:103 / iRAP",
+        "weight": 13,
+        "weight_rationale": "IRC:103 / iRAP 'along' factor: the prerequisite for separation to "
+            "mean anything -- no footpath forces pedestrians into the carriageway regardless of "
+            "speed.",
     },
     {
         "id": "people_on_road",
         "name": "People not walking in carriageway",
         "source": "risk signal",
-        "weight": 12,
+        "weight": 11,
+        "weight_rationale": "A direct exposure signal, strongly correlated with footpath "
+            "absence -- weighted just below the infrastructure criteria above it so the same "
+            "underlying failure isn't counted twice, while still carrying enough weight to "
+            "trigger the critical-fail cap below.",
     },
     {
-        "id": "lighting",
-        "name": "Lighting (street-light presence, daytime proxy)",
-        "source": "IS 1944 — partial, needs night imagery",
+        "id": "not_obstructed",
+        "name": "Footpath not obstructed",
+        "source": "IRC:103",
+        "weight": 8,
+        "weight_rationale": "IRC:103: an obstructed footpath functions like no footpath for the "
+            "blocked segment, but partial obstruction is more a usability than a fatality "
+            "factor, so it sits below footpath presence itself.",
+    },
+    {
+        "id": "footpath_width",
+        "name": "Adequate footpath width (proxy)",
+        "source": "IRC:103 §6.1.5.2",
         "weight": 5,
-    },
-    {
-        "id": "speed_lanes",
-        "name": "Speed / lane count",
-        "source": "iRAP — from OSM road class, not this image",
-        "weight": 15,
+        "weight_rationale": "IRC:103 §6.1.5.2: primarily a capacity/comfort (LOS) criterion -- a "
+            "narrow but present, separated footpath is still far safer than none, so width is "
+            "weighted lower than presence or separation.",
     },
     {
         "id": "sight_lines",
         "name": "Clear sight lines at crossing (vehicle clutter)",
         "source": "iRAP",
-        "weight": 5,
+        "weight": 4,
+        "weight_rationale": "iRAP's sight-distance factor: matters mainly at the crossing point "
+            "itself, a narrower failure mode than general separation or crossing provision.",
+    },
+    {
+        "id": "lighting",
+        "name": "Lighting (street-light presence, daytime proxy)",
+        "source": "IS 1944 — partial, needs night imagery",
+        "weight": 3,
+        "weight_rationale": "IS 1944 / iRAP: genuinely important at night, but this POC only has "
+            "a weak daytime proxy (pole/light visibility, not lux) -- weighted to the confidence "
+            "of this signal, not to lighting's real-world importance.",
     },
 ]
 WEIGHT_BY_ID = {c["id"]: c["weight"] for c in CRITERIA}

@@ -44,17 +44,30 @@ Outputs in `outputs/`:
 
 ## The rulebook
 
+Weights are re-derived from iRAP Star Rating logic, not chosen by feel —
+**speed is iRAP's master variable** (a street is effectively 5-star for
+pedestrians at ≤30 km/h regardless of other features, since the human body
+tolerates ~30 km/h impacts; WHO/Rosén & Sander 2009: +1% mean speed → ~+4%
+fatal crashes) and **separation is the mechanism that offsets speed risk**
+when speed itself can't be lowered (`safe-street-criteria.md`: "Full physical
+separation ... can offset speed") — so those two dominate. The rest follow
+iRAP's pedestrian factsheet ordering (crossing > footpath presence > exposure
+> obstruction > width > sight-lines), with lighting weighted to the
+confidence of this POC's signal (a weak daytime proxy), not to lighting's
+real-world importance at night. Full per-criterion rationale is in
+`rulebook.py`'s `CRITERIA` (`weight_rationale` on each entry).
+
 | # | Criterion | Signal | Weight | Source |
 |---|---|---|---|---|
-| 1 | Footpath present | sidewalk-class share of the lower frame | 15 | IRC:103 / iRAP |
-| 2 | Footpath width (proxy) | same share, higher = wider | 8 | IRC:103 §6.1.5.2 |
-| 3 | Not obstructed | vehicle pixels inside the footpath's own column-zone | 10 | IRC:103 |
-| 4 | Separation from traffic | kerb/barrier/vegetation share of lower frame | 18 | iRAP |
-| 5 | Safe crossing | crosswalk-marking pixels anywhere in frame | 12 | iRAP / IRC |
-| 6 | People not in carriageway | person pixels inside the road's column-zone — gated off on a pedestrian-priority/shared surface (`road_class`) | 12 | risk signal |
-| 7 | Lighting | street-light/pole pixels (daytime proxy — always partial) | 5 | IS 1944 |
-| 8 | Speed / lanes | **not assessed** — needs OSM road class/limit, not this image | 15 | iRAP |
-| 9 | Sight lines | vehicle clutter share of lower frame | 5 | iRAP |
+| 8 | Speed / lanes | **not assessed** — needs OSM road class/limit, not this image | 22 | iRAP |
+| 4 | Separation from traffic | kerb/barrier/vegetation share of lower frame | 20 | iRAP |
+| 5 | Safe crossing | crosswalk-marking pixels anywhere in frame | 14 | iRAP / IRC |
+| 1 | Footpath present | sidewalk-class share of the lower frame | 13 | IRC:103 / iRAP |
+| 6 | People not in carriageway | person pixels inside the road's column-zone — gated off on a pedestrian-priority/shared surface (`road_class`) | 11 | risk signal |
+| 3 | Not obstructed | vehicle pixels inside the footpath's own column-zone | 8 | IRC:103 |
+| 2 | Footpath width (proxy) | same share, higher = wider | 5 | IRC:103 §6.1.5.2 |
+| 9 | Sight lines | vehicle clutter share of lower frame | 4 | iRAP |
+| 7 | Lighting | street-light/pole pixels (daytime proxy — always partial) | 3 | IS 1944 |
 
 Exact cut-offs and the pass/fail/needs-review bands are in `rulebook.py`
 (`CUTOFFS`). Needs-review is a valid output — used whenever a criterion can't
@@ -72,17 +85,19 @@ top of the plain weighted score.
 
 | Image | Score | Band |
 |---|---|---|
-| `blackspot_vendor_road` | 32.5 | **Unsafe** |
-| `blackspot_brigade_road` | 68.0 | At-risk |
-| `good_church_street` | 74.0 | **Safe** |
-| `good_church_street_construction` | 78.0 | **Safe** |
+| `blackspot_vendor_road` | 35.5 | **Unsafe** |
+| `blackspot_brigade_road` | 67.0 | At-risk |
+| `good_church_street` | 72.5 | **Safe** |
+| `good_church_street_construction` | 75.0 | **Safe** |
 
 The blackspot set reads worse than the good-street set — the pipeline
-discriminates, with daylight between the two groups (68 vs. 74).
-`blackspot_brigade_road` doesn't clear into "Unsafe" on its own (there's
-some infrastructure in frame; the danger is crowding, which the
-critical-fail cap catches instead) — a documented limitation below, not
-tuned away.
+discriminates, with daylight between the two groups (67 vs. 72.5), and the
+iRAP-derived reweighting (above) barely moved these numbers (largest shift:
++3) since the critical-fail cap and the road-class gate were already doing
+the real separating work, not the weight table. `blackspot_brigade_road`
+doesn't clear into "Unsafe" on its own (there's some infrastructure in
+frame; the danger is crowding, which the critical-fail cap catches instead)
+— a documented limitation below, not tuned away.
 
 ## Honest scope — read before citing a number from this
 

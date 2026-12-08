@@ -5,7 +5,7 @@
       "id": "blackspot_brigade_road",
       "group": "blackspot",
       "band": "At-risk",
-      "score": 68.0,
+      "score": 67.0,
       "flagged": [
         {
           "id": "footpath_width",
@@ -39,7 +39,7 @@
       "id": "blackspot_vendor_road",
       "group": "blackspot",
       "band": "Unsafe",
-      "score": 32.5,
+      "score": 35.5,
       "flagged": [
         {
           "id": "footpath_present",
@@ -93,7 +93,7 @@
       "id": "good_church_street",
       "group": "good",
       "band": "Safe",
-      "score": 74.0,
+      "score": 72.5,
       "flagged": [
         {
           "id": "footpath_width",
@@ -127,7 +127,7 @@
       "id": "good_church_street_construction",
       "group": "good",
       "band": "Safe",
-      "score": 78.0,
+      "score": 75.0,
       "flagged": [
         {
           "id": "safe_crossing",
