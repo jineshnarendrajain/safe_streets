@@ -25,7 +25,7 @@ export default function LeftPanel({
   onToggleIncludedOne,
   onToggleIncludedAll,
 }) {
-  const { interventions, model } = data;
+  const { interventions, model, cityStats } = data;
   const cap = model.cap;
 
   const allIncluded = hotspots.every((h) => includedIds.has(h.id));
@@ -59,6 +59,20 @@ export default function LeftPanel({
         </div>
       </div>
 
+      <div className="city-snapshot">
+        <div className="cs-item">
+          <b>{cityStats.pedestrianDeaths2023}</b>
+          <span>pedestrian deaths, 2023<Cite src="ncrb" /></span>
+        </div>
+        <div className="cs-item">
+          <b>{cityStats.ncrbRank}</b>
+        </div>
+        <div className="cs-item">
+          <b>{cityStats.officialBlackspots}</b>
+          <span>official blackspots<Cite src="btp" /></span>
+        </div>
+      </div>
+
       <div className="sec">
         <div className="head">
           <span className="lab">Locations</span>
@@ -88,7 +102,7 @@ export default function LeftPanel({
                 checked={includedIds.has(h.id)}
                 onChange={() => onToggleIncludedOne(h.id)}
                 onClick={(e) => e.stopPropagation()}
-                title="Include in optimiser budget"
+                title="Include in city-wide budget totals, impact numbers and the optimiser"
               />
               <span className="name">
                 {h.name}

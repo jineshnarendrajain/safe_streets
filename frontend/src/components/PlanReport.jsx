@@ -1,5 +1,6 @@
 import { planReport } from "../lib/plan.js";
 import { SOURCES } from "../lib/sources.js";
+import Cite from "./Cite.jsx";
 
 export default function PlanReport({ hotspots, interventions, fundedByHotspot, budget, cap, onClose }) {
   const { locations, totals } = planReport(hotspots, interventions, fundedByHotspot, budget, cap);
@@ -23,7 +24,7 @@ export default function PlanReport({ hotspots, interventions, fundedByHotspot, b
               <div className="metric prevented">
                 <div className="num">{Math.round(totals.prevented)}</div>
                 <div className="lab">fatal incidents prevented</div>
-                <div className="sub">of {totals.totalFatal} (projected)</div>
+                <div className="sub">of {totals.totalFatal} (2021–23)<Cite src="btp" /></div>
               </div>
               <div className="metric">
                 <div className="num">₹{totals.cost.toFixed(1)}cr</div>
