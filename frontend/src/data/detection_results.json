@@ -1,0 +1,151 @@
+{
+  "note": "Representative Bengaluru street imagery (see detection/input_images/SOURCES.md) — not photographed at these exact blackspot coordinates. Proves the detection pipeline discriminates unsafe from safe streets; see detection/README.md for scope.",
+  "samples": [
+    {
+      "id": "blackspot_brigade_road",
+      "group": "blackspot",
+      "band": "At-risk",
+      "score": 68.0,
+      "flagged": [
+        {
+          "id": "footpath_width",
+          "status": "needs_review",
+          "detail": "sidewalk pixel share (width proxy) = 3.2%"
+        },
+        {
+          "id": "safe_crossing",
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)"
+        },
+        {
+          "id": "people_on_road",
+          "status": "fail",
+          "detail": "pedestrian pixels on carriageway = 18.9% of road zone"
+        },
+        {
+          "id": "lighting",
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.03% of frame (daytime proxy — partial)"
+        },
+        {
+          "id": "speed_lanes",
+          "status": "needs_review",
+          "detail": "not assessable from a single image — needs OSM road class/speed limit"
+        }
+      ],
+      "annotatedImage": "/detection/blackspot_brigade_road_annotated.png"
+    },
+    {
+      "id": "blackspot_vendor_road",
+      "group": "blackspot",
+      "band": "Unsafe",
+      "score": 32.5,
+      "flagged": [
+        {
+          "id": "footpath_present",
+          "status": "fail",
+          "detail": "sidewalk pixels = 0.0% of lower frame"
+        },
+        {
+          "id": "footpath_width",
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 0.0%"
+        },
+        {
+          "id": "not_obstructed",
+          "status": "needs_review",
+          "detail": "no footpath detected to assess obstruction on"
+        },
+        {
+          "id": "separation",
+          "status": "needs_review",
+          "detail": "kerb/buffer/vegetation pixels = 1.0% of lower frame"
+        },
+        {
+          "id": "safe_crossing",
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)"
+        },
+        {
+          "id": "people_on_road",
+          "status": "fail",
+          "detail": "pedestrian pixels on carriageway = 48.5% of road zone"
+        },
+        {
+          "id": "lighting",
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.00% of frame (daytime proxy — partial)"
+        },
+        {
+          "id": "speed_lanes",
+          "status": "needs_review",
+          "detail": "not assessable from a single image — needs OSM road class/speed limit"
+        },
+        {
+          "id": "sight_lines",
+          "status": "needs_review",
+          "detail": "vehicle clutter = 34.7% of lower frame"
+        }
+      ],
+      "annotatedImage": "/detection/blackspot_vendor_road_annotated.png"
+    },
+    {
+      "id": "good_church_street",
+      "group": "good",
+      "band": "Safe",
+      "score": 80.0,
+      "flagged": [
+        {
+          "id": "footpath_width",
+          "status": "needs_review",
+          "detail": "sidewalk pixel share (width proxy) = 5.5%"
+        },
+        {
+          "id": "safe_crossing",
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)"
+        },
+        {
+          "id": "lighting",
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.04% of frame (daytime proxy — partial)"
+        },
+        {
+          "id": "speed_lanes",
+          "status": "needs_review",
+          "detail": "not assessable from a single image — needs OSM road class/speed limit"
+        }
+      ],
+      "annotatedImage": "/detection/good_church_street_annotated.png"
+    },
+    {
+      "id": "good_church_street_construction",
+      "group": "good",
+      "band": "At-risk",
+      "score": 72.0,
+      "flagged": [
+        {
+          "id": "safe_crossing",
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)"
+        },
+        {
+          "id": "people_on_road",
+          "status": "fail",
+          "detail": "pedestrian pixels on carriageway = 7.1% of road zone"
+        },
+        {
+          "id": "lighting",
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.06% of frame (daytime proxy — partial)"
+        },
+        {
+          "id": "speed_lanes",
+          "status": "needs_review",
+          "detail": "not assessable from a single image — needs OSM road class/speed limit"
+        }
+      ],
+      "annotatedImage": "/detection/good_church_street_construction_annotated.png"
+    }
+  ]
+}

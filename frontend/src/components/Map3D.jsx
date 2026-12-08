@@ -30,6 +30,7 @@ function spotsGeoJSON(hotspots, fundedByHotspot) {
         division: h.division,
         fatal: h.pedFatal_2021_23,
         funded: (fundedByHotspot[h.id] || []).length > 0,
+        detectionBand: h.detection?.band ?? null,
       },
       geometry: { type: "Point", coordinates: [h.lon, h.lat] },
     })),
@@ -159,7 +160,13 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
       popupRef.current?.remove();
       popupRef.current = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 14 })
         .setLngLat(f.geometry.coordinates)
-        .setHTML(`<div class="map-popup"><b>${f.properties.name}</b><br/>${f.properties.fatal} fatalities (2021–23)</div>`)
+        .setHTML(
+          `<div class="map-popup"><b>${f.properties.name}</b><br/>${f.properties.fatal} fatalities (2021–23)` +
+            (f.properties.detectionBand
+              ? `<br/><span class="popup-detection">auto-detected: ${f.properties.detectionBand}</span>`
+              : "") +
+            `</div>`
+        )
         .addTo(map);
     });
     map.on("mouseleave", "spots-core", () => {

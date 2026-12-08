@@ -38,6 +38,20 @@ export default function LocationDetail({ hotspot, interventions, fundedIds }) {
         </b>
       </div>
 
+      {hotspot.detection && (
+        <>
+          <h4>Auto-detected from street imagery<span className={"detection-badge " + hotspot.detection.band.toLowerCase().replace("-", "")}>{hotspot.detection.band}</span></h4>
+          <ul className="fix-list detection-flags">
+            {hotspot.detection.flagged.map((f) => (
+              <li key={f.id} className={f.status}>
+                <span>{f.detail}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="detection-note">{hotspot.detection.note}</p>
+        </>
+      )}
+
       <h4>Recommended fixes</h4>
       <ul className="fix-list">
         {ranked.map((iv) => (

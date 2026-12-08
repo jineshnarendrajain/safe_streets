@@ -5,6 +5,7 @@ import LeftPanel from "./components/LeftPanel.jsx";
 import LocationDetail from "./components/LocationDetail.jsx";
 import PlanReport from "./components/PlanReport.jsx";
 import SourcesPanel from "./components/SourcesPanel.jsx";
+import DetectionProof from "./components/DetectionProof.jsx";
 import { geocodeHotspots } from "./lib/geocode.js";
 import { optimiseAllocation } from "./lib/plan.js";
 
@@ -19,6 +20,7 @@ export default function App() {
   const [isOptimising, setIsOptimising] = useState(false);
   const [coords, setCoords] = useState({});
   const [sourcesOpen, setSourcesOpen] = useState(false);
+  const [detectionOpen, setDetectionOpen] = useState(false);
   const [showReport, setShowReport] = useState(false);
   const [basemap, setBasemap] = useState("dusk");
   const [legendVisible, setLegendVisible] = useState(true);
@@ -94,6 +96,7 @@ export default function App() {
               </button>
             ))}
           </div>
+          <button className="topbar-btn" onClick={() => setDetectionOpen(true)}>Detection proof</button>
           <button className="topbar-btn" onClick={() => setSourcesOpen(true)}>Sources</button>
         </div>
       </header>
@@ -151,6 +154,7 @@ export default function App() {
       )}
 
       {sourcesOpen && <SourcesPanel onClose={() => setSourcesOpen(false)} />}
+      {detectionOpen && <DetectionProof onClose={() => setDetectionOpen(false)} />}
     </div>
   );
 }
