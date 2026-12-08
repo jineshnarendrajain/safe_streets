@@ -143,6 +143,11 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
     mapRef.current = map;
     map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), "bottom-right");
 
+    // Dev-only test seam (dead-code-eliminated from prod builds since
+    // import.meta.env.DEV is a build-time constant) — lets the Playwright
+    // verification script locate marker pixels to hover without guessing.
+    if (import.meta.env.DEV) window.__ssMap = map;
+
     // Fires on first load AND after every setStyle (basemap switch), so this
     // is the single place sources/layers get (re)built.
     map.on("style.load", () => {

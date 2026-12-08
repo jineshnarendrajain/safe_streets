@@ -1,0 +1,13 @@
+01_city_view.png — city view with map + left panel loaded.
+PASS: map hover popup visible. Text: "Veerasandra14 fatalities (2021–23)auto-detected: Unsafe"
+02_map_hover_popup.png saved.
+PASS: location detail panel visible after selecting Veerasandra.
+PASS: detection badge present in detail panel: "Unsafe"
+03_location_detail.png saved.
+PASS: Detection proof modal opened.
+Detection proof modal shows 4 sample cards (expected 4).
+PASS: all 4 annotated images loaded.
+04_detection_proof_modal.png saved.
+
+Console errors captured: 0
+Uncaught page errors captured: 0
