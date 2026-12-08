@@ -150,6 +150,9 @@ body {
   font-size: 13.5px;
   color: var(--muted);
   max-width: 220px;
+  /* Purely informational (no buttons/links inside) — on a short map pane
+     this can sit over a marker; let hover/click pass through to the map. */
+  pointer-events: none;
 }
 
 .legend-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; }
@@ -565,3 +568,37 @@ details[open] .loc-row .chevron { transform: rotate(90deg); }
 .detection-card li { font-size: 12.5px; }
 .detection-card li.fail { color: var(--risk-high); }
 .detection-card li.needs_review { color: var(--muted); }
+
+/* ---------- narrow / mobile: stack instead of side-by-side ----------
+   The 3-zone layout assumes a laptop-or-wider viewport (see build_spec.md:
+   "Laptop-only" scope); below this width the fixed 300px side columns
+   overflow a phone screen and clip the map to a sliver. Stack them instead
+   of attempting a full responsive redesign. Kept last in the file so these
+   overrides reliably win the cascade over same-specificity rules above,
+   regardless of where in the file those happen to sit. */
+@media (max-width: 760px) {
+  .app-header { flex-wrap: wrap; height: auto; min-height: 56px; padding: 8px 16px; row-gap: 8px; }
+  .app-header-right { flex-wrap: wrap; }
+
+  .app, .app.with-detail {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 60vh auto;
+    overflow-y: auto;
+  }
+  .sidebar, .detail-sidebar {
+    border: none;
+    border-bottom: 1px solid var(--border);
+    max-height: 70vh;
+  }
+  .map-pane { min-height: 60vh; }
+
+  /* 4 equal 1fr columns don't leave room for "₹4.8cr"/"61%" at this width
+     and overflow the card uncropped — 2x2 fits the same numbers legibly. */
+  .report-hero { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+
+  /* A longer location name wraps to 2 lines at this width; without wrap
+     the nowrap figs stayed vertically centered on the row and overlapped
+     the name's second line. Let the figs drop to their own line instead. */
+  .loc-row { flex-wrap: wrap; gap: 4px 12px; }
+  .loc-row .name { min-width: 0; }
+}

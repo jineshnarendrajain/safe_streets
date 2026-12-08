@@ -1,0 +1,14 @@
+city view overflow: scrollWidth=390 clientWidth=390 overflowsX=false
+header button "Legend" visible: true
+header button "Detection proof" visible: true
+header button "Sources" visible: true
+map hover popup visible: true
+location detail panel visible: true
+detail-panel-open overflow: overflowsX=false (scrollWidth=390 clientWidth=390)
+Detection proof modal visible: true
+plan report visible after Run optimiser: true
+plan report citation links: 1 total, 0 broken/empty
+Sources panel links: 3 total, 0 broken/empty
+sources-panel-open overflow: overflowsX=false
+console errors: 0
+page errors: 0

@@ -7,6 +7,18 @@ const CITY_CENTER = [77.59, 12.97];
 const CITY_VIEW = { center: CITY_CENTER, zoom: 10.8, pitch: 55, bearing: -17 };
 const DIVISIONS = ["All", "North", "South", "West"];
 
+// A fixed center+zoom was tuned for a wide desktop map pane — on a short
+// mobile viewport it can crop southern hotspots (e.g. Veerasandra) out of
+// the frame entirely. Fit the camera to wherever the hotspots actually are
+// instead, so every marker stays visible regardless of the pane's aspect
+// ratio.
+function cityBounds(hotspots) {
+  if (!hotspots.length) return null;
+  const bounds = new mapboxgl.LngLatBounds();
+  for (const h of hotspots) bounds.extend([h.lon, h.lat]);
+  return bounds;
+}
+
 const STANDARD_STYLE = "mapbox://styles/mapbox/standard";
 const SATELLITE_STYLE = "mapbox://styles/mapbox/standard-satellite";
 
@@ -143,6 +155,11 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
     mapRef.current = map;
     map.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), "bottom-right");
 
+    const bounds = cityBounds(latest.current.hotspots);
+    if (bounds) {
+      map.fitBounds(bounds, { pitch: CITY_VIEW.pitch, bearing: CITY_VIEW.bearing, padding: 60, maxZoom: 12, animate: false });
+    }
+
     // Dev-only test seam (dead-code-eliminated from prod builds since
     // import.meta.env.DEV is a build-time constant) — lets the Playwright
     // verification script locate marker pixels to hover without guessing.
@@ -222,7 +239,12 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
     if (!map || !loadedRef.current) return;
 
     if (!selectedId) {
-      map.easeTo({ ...CITY_VIEW, duration: 1500 });
+      const bounds = cityBounds(hotspots);
+      if (bounds) {
+        map.fitBounds(bounds, { pitch: CITY_VIEW.pitch, bearing: CITY_VIEW.bearing, padding: 60, maxZoom: 12, duration: 1500 });
+      } else {
+        map.easeTo({ ...CITY_VIEW, duration: 1500 });
+      }
       map.getSource("highlights")?.setData({ type: "FeatureCollection", features: [] });
       return;
     }
