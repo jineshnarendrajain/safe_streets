@@ -1,12 +1,19 @@
 # Image sources
 
-None of these are photographed at the exact BTP blackspot coordinates in
-`Bengaluru_safety_data.json` — they're representative Bengaluru street
-photography from Wikimedia Commons, standing in for real blackspot/good-street
-photos per `CLAUDE_CODE_BRIEF.md` ("fetch 3-4 sample street images ... or use
-clear placeholders ... note that real blackspot images get swapped in").
-Swap in real Mapillary/Street-View captures of the actual blackspots later —
-the pipeline is unchanged either way.
+**`blackspot_<id>_<n>.jpg` files (veer, summ, byat, keng, yela, kogi) are
+real street-level imagery from the Mapillary API**, fetched by
+`fetch_mapillary.py` from within ~300m of each hotspot's lat/lon in
+`Bengaluru_safety_data.json`, 3 views per spot. `rrna` and `meen` had no
+Mapillary coverage in that radius as of this run — see STATUS.md's
+validation pass for the honest gap, not a guessed substitute.
+
+The four files below are NOT at real blackspot coordinates — they're
+representative Bengaluru street photography from Wikimedia Commons, standing
+in for real blackspot/good-street photos per `CLAUDE_CODE_BRIEF.md` ("fetch
+3-4 sample street images ... or use clear placeholders ... note that real
+blackspot images get swapped in"). Still used as the `good_*` control pair
+and as `veer`'s original fallback proxy (`detection.sourceImage` in the data
+file) and the UI's "Detection proof" sample set.
 
 | File | Commons page | Why it's in this set |
 |---|---|---|

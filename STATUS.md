@@ -1,13 +1,73 @@
 # Status — Safe Streets
 
-Three sessions, all 2026-12-09: the original unattended build (tasks 1–5 of
+Four sessions, all 2026-12-09: the original unattended build (tasks 1–5 of
 `CLAUDE_CODE_BRIEF.md`), a follow-up pass closing out what that session
-flagged as unverified, and this debugging + data-integrity pass closing out
-what *that* pass flagged as unverified (principally: the mislabeled
-fatality figures, and no edge-case/mobile testing). This file describes the
-current state; see git log for the blow-by-blow.
+flagged as unverified, a debugging + data-integrity pass closing out what
+*that* pass flagged as unverified (principally: the mislabeled fatality
+figures, and no edge-case/mobile testing), and this validation pass — real
+imagery + an honest hit-rate score. This file describes the current state;
+see git log for the blow-by-blow.
 
-## Debugging + data-integrity pass (latest)
+## Validation pass — does detection flag danger where people actually die? (latest)
+
+Goal: stop testing the detector only on 4 hand-picked comparison photos and
+score it against the thing that actually matters — real imagery at the
+coded blackspot coordinates.
+
+**Imagery.** `MAPILLARY_TOKEN` was set in the environment (read via
+`os.environ`, never hardcoded — `fetch_mapillary.py` would otherwise fall
+back to the existing representative photos and say so). Queried Mapillary's
+Graph API for each of the 8 coded hotspots' lat/lon (±300m bbox), 3 views
+per spot: **6 of 8 had real coverage** (veer, summ, byat, keng, yela, kogi —
+18 images total, `input_images/blackspot_<id>_<n>.jpg`). **2 had none** —
+`rrna` (RR Nagar Arch) and `meen` (Meenakunte) — logged honestly as "no
+imagery" below, not guessed or backfilled from the representative set.
+
+**Run.** `detect.py` over all 22 images (18 new + the 4 original comparison
+photos), then `validate_hitrate.py` — rewritten to average the score across
+a spot's multiple views and re-derive the band from the same 70/40
+cut-offs `rulebook.py` uses (one unlucky frame shouldn't decide a
+multi-view spot; the per-view critical-fail cap is skipped in this
+average, a known simplification, not applied silently). Table + figure:
+`verification/hitrate_table.csv`, `verification/hitrate_figure.png`.
+
+**Score — hit rate on the 6 of 8 coded spots with any imagery:**
+
+| Location | Fatalities | Views | Score | Band |
+|---|---|---|---|---|
+| Veerasandra | 14 | 3 | 77.2 | **Safe — a miss** |
+| Byatarayanapura | 11 | 3 | 65.8 | At-risk |
+| Summanahalli Jn | 11 | 3 | 61.8 | At-risk |
+| Kogilu Cross | 6 | 3 | 65.5 | At-risk |
+| Yelahanka | 7 | 3 | 53.0 | At-risk |
+| Kengeri | 8 | 3 | 57.7 | At-risk |
+| RR Nagar Arch | 7 | 0 | — | no imagery |
+| Meenakunte | 6 | 0 | — | no imagery |
+
+**5/6 (83%) of scored blackspots landed At-risk/Unsafe. Good-street
+controls: 2/2 Safe, as expected.** But the one miss is not a minor one:
+**Veerasandra — the single highest-fatality spot in the whole dataset (14,
+nearly double the next-worst) — scores Safe.** Its 3 views average 82.0 /
+69.0 / 80.5; two of the three individually clear the 70 "Safe" bar. The
+detector's footpath/separation/people-on-road signals genuinely don't fire
+much on these particular frames — this is a real limitation of the
+image-segmentation heuristic on Mapillary's actual framing at this
+location (likely camera angle/distance from the danger zone, not a code
+bug), not a scoring or data-pipeline error. Worth treating as a concrete
+counter-example before trusting this detector's "Safe" verdict anywhere
+without a human sanity check.
+
+**Honest scope, not the full 64:** this is a hit-rate on the 6 (of 8) coded
+BTP blackspots that have coordinates in `Bengaluru_safety_data.json`, out of
+BTP's officially published 64. It is **not** a hit-rate on the full
+blackspot list, and it is **not** a false-positive check — no random
+non-blackspot street was tested to see how often the detector wrongly flags
+a safe street as dangerous (the 2 `good_*` controls are hand-picked, not
+random). Both — geocoding the remaining 56 blackspots and a false-positive
+pass on random non-blackspot streets — are next-semester work, not done
+here.
+
+## Debugging + data-integrity pass
 
 ### 1. Data integrity — relabeled, not invented
 
@@ -311,11 +371,9 @@ them, so I left them untouched.
 - ~~Desktop/mobile click-through, overflow, dead controls~~ — done this
   pass (§3); desktop was clean throughout, 4 mobile bugs found and fixed.
 - ~~Optimiser edge cases~~ — done this pass (§2); 13 assertions, all pass.
-- Real blackspot photos (Mapillary/Street View API) in place of the
-  representative set; real OSM `highway=*` lookups to replace `detect.py`'s
-  hand-supplied `ROAD_CONTEXT`.
+- Real blackspot photos: DONE this pass for 6 of 8 coded spots (Mapillary); rrna/meen have no coverage in range, still representative. Real OSM `highway=*` lookups to replace `detect.py`'s hand-supplied `ROAD_CONTEXT` remain undone.
 - The live `POST image/location → verdict` FastAPI endpoint
   (`detection/README.md` → "Going live").
-- Hit-rate validation across the full 64-blackspot set, not just 4 images.
+- Hit-rate validation: DONE this pass, but only for the 8 coded spots (6 scored), not BTP's full 64-blackspot list -- that, plus a false-positive check against random non-blackspot streets, is next-semester work (see section above). New finding: Veerasandra (14 fatalities, the dataset's worst spot) scores Safe on its real Mapillary imagery -- a real detector miss, not a data/pipeline bug.
 - A proper geocode/GPS cross-check of all 8 hotspot coordinates (this pass
   only did a geographic plausibility read, not a surveyed check).

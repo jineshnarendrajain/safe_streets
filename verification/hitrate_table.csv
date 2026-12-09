@@ -1,0 +1,12 @@
+location,imagery found?,score,band,top failed criteria
+Veerasandra,"real (Mapillary, 3 views)",77.2,Safe,footpath_width
+Summanahalli Jn,"real (Mapillary, 3 views)",61.8,At-risk,"footpath_present, footpath_width"
+Byatarayanapura,"real (Mapillary, 3 views)",65.8,At-risk,"footpath_present, people_on_road"
+Kengeri,"real (Mapillary, 3 views)",57.7,At-risk,"footpath_present, footpath_width"
+RR Nagar Arch,no imagery,,,
+Yelahanka,"real (Mapillary, 3 views)",53.0,At-risk,"footpath_present, people_on_road"
+Kogilu Cross,"real (Mapillary, 3 views)",65.5,At-risk,"footpath_present, footpath_width"
+Meenakunte,no imagery,,,
+good_church_street,real (existing control photo),72.5,Safe,none
+good_church_street_construction,real (existing control photo),75.0,Safe,none
+blackspot_brigade_road (unmapped to a coded id),real (existing proxy photo),67.0,At-risk,people_on_road

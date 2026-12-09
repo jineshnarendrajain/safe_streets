@@ -65,6 +65,981 @@
     }
   },
   {
+    "image": "blackspot_byat_0",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.030658808749630506,
+      "buffer_frac_lower": 0.24499488865898117,
+      "vehicle_frac_lower": 0.10117453074194502,
+      "vehicle_frac_on_footpath_zone": 0.006201917427578055,
+      "person_frac_on_road_zone": 0.05032832876036625,
+      "crossing_frac": 0.0,
+      "light_frac": 0.004732254421376394
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "pass",
+          "detail": "sidewalk pixels = 3.1% of lower frame",
+          "value": 0.030658808749630506
+        },
+        "footpath_width": {
+          "status": "needs_review",
+          "detail": "sidewalk pixel share (width proxy) = 3.1%",
+          "value": 0.030658808749630506
+        },
+        "not_obstructed": {
+          "status": "pass",
+          "detail": "vehicle pixels in footpath zone = 0.6%",
+          "value": 0.006201917427578055
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 24.5% of lower frame",
+          "value": 0.24499488865898117
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "fail",
+          "detail": "pedestrian pixels on carriageway = 5.0% of road zone",
+          "value": 0.05032832876036625
+        },
+        "lighting": {
+          "status": "pass",
+          "detail": "street-light/pole pixels = 0.47% of frame (daytime proxy \u2014 partial)",
+          "value": 0.004732254421376394
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 10.1% of lower frame",
+          "value": 0.10117453074194502
+        }
+      },
+      "score": 68.5,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_byat_1",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.01946774171456748,
+      "buffer_frac_lower": 0.2108937955378381,
+      "vehicle_frac_lower": 0.10913753756025783,
+      "vehicle_frac_on_footpath_zone": 0.005784583526334432,
+      "person_frac_on_road_zone": 0.0010665864344948195,
+      "crossing_frac": 0.0,
+      "light_frac": 0.0019854870151780678
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "needs_review",
+          "detail": "sidewalk pixels = 1.9% of lower frame",
+          "value": 0.01946774171456748
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 1.9%",
+          "value": 0.01946774171456748
+        },
+        "not_obstructed": {
+          "status": "pass",
+          "detail": "vehicle pixels in footpath zone = 0.6%",
+          "value": 0.005784583526334432
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 21.1% of lower frame",
+          "value": 0.2108937955378381
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.1% of road zone",
+          "value": 0.0010665864344948195
+        },
+        "lighting": {
+          "status": "pass",
+          "detail": "street-light/pole pixels = 0.20% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0019854870151780678
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 10.9% of lower frame",
+          "value": 0.10913753756025783
+        }
+      },
+      "score": 70.5,
+      "band": "Safe"
+    }
+  },
+  {
+    "image": "blackspot_byat_2",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.00756194711333072,
+      "buffer_frac_lower": 0.19426716488292808,
+      "vehicle_frac_lower": 0.1792828477377099,
+      "vehicle_frac_on_footpath_zone": 0.06422147769352848,
+      "person_frac_on_road_zone": 0.000979648487512743,
+      "crossing_frac": 0.0,
+      "light_frac": 0.0
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "fail",
+          "detail": "sidewalk pixels = 0.8% of lower frame",
+          "value": 0.00756194711333072
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 0.8%",
+          "value": 0.00756194711333072
+        },
+        "not_obstructed": {
+          "status": "needs_review",
+          "detail": "no footpath detected to assess obstruction on",
+          "value": 0.06422147769352848
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 19.4% of lower frame",
+          "value": 0.19426716488292808
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.1% of road zone",
+          "value": 0.000979648487512743
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.00% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 17.9% of lower frame",
+          "value": 0.1792828477377099
+        }
+      },
+      "score": 58.5,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_keng_0",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.0036200611231642188,
+      "buffer_frac_lower": 0.20723269046228304,
+      "vehicle_frac_lower": 0.07871237170393859,
+      "vehicle_frac_on_footpath_zone": 0.0,
+      "person_frac_on_road_zone": 0.002359287168411198,
+      "crossing_frac": 0.0,
+      "light_frac": 0.0022430419921875
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "fail",
+          "detail": "sidewalk pixels = 0.4% of lower frame",
+          "value": 0.0036200611231642188
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 0.4%",
+          "value": 0.0036200611231642188
+        },
+        "not_obstructed": {
+          "status": "needs_review",
+          "detail": "no footpath detected to assess obstruction on",
+          "value": 0.0
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 20.7% of lower frame",
+          "value": 0.20723269046228304
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.2% of road zone",
+          "value": 0.002359287168411198
+        },
+        "lighting": {
+          "status": "pass",
+          "detail": "street-light/pole pixels = 0.22% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0022430419921875
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 7.9% of lower frame",
+          "value": 0.07871237170393859
+        }
+      },
+      "score": 60.0,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_keng_1",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.0,
+      "buffer_frac_lower": 0.2419723694092123,
+      "vehicle_frac_lower": 0.03537203250166889,
+      "vehicle_frac_on_footpath_zone": 0.0,
+      "person_frac_on_road_zone": 0.0021685434850230115,
+      "crossing_frac": 0.0,
+      "light_frac": 0.0003611246744791667
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "fail",
+          "detail": "sidewalk pixels = 0.0% of lower frame",
+          "value": 0.0
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 0.0%",
+          "value": 0.0
+        },
+        "not_obstructed": {
+          "status": "needs_review",
+          "detail": "no footpath detected to assess obstruction on",
+          "value": 0.0
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 24.2% of lower frame",
+          "value": 0.2419723694092123
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.2% of road zone",
+          "value": 0.0021685434850230115
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.04% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0003611246744791667
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 3.5% of lower frame",
+          "value": 0.03537203250166889
+        }
+      },
+      "score": 58.5,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_keng_2",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.0028664521445260346,
+      "buffer_frac_lower": 0.07170954501835781,
+      "vehicle_frac_lower": 0.16517857142857142,
+      "vehicle_frac_on_footpath_zone": 7.073448925277854e-05,
+      "person_frac_on_road_zone": 0.03043054802236315,
+      "crossing_frac": 0.0,
+      "light_frac": 0.0019285413953993055
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "fail",
+          "detail": "sidewalk pixels = 0.3% of lower frame",
+          "value": 0.0028664521445260346
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 0.3%",
+          "value": 0.0028664521445260346
+        },
+        "not_obstructed": {
+          "status": "needs_review",
+          "detail": "no footpath detected to assess obstruction on",
+          "value": 7.073448925277854e-05
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 7.2% of lower frame",
+          "value": 0.07170954501835781
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "needs_review",
+          "detail": "pedestrian pixels on carriageway = 3.0% of road zone",
+          "value": 0.03043054802236315
+        },
+        "lighting": {
+          "status": "pass",
+          "detail": "street-light/pole pixels = 0.19% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0019285413953993055
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 16.5% of lower frame",
+          "value": 0.16517857142857142
+        }
+      },
+      "score": 54.5,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_kogi_0",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.027098172909914734,
+      "buffer_frac_lower": 0.27325540062209636,
+      "vehicle_frac_lower": 0.024024215971401048,
+      "vehicle_frac_on_footpath_zone": 0.0,
+      "person_frac_on_road_zone": 0.004474377704303819,
+      "crossing_frac": 0.0,
+      "light_frac": 0.0005403003356822746
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "needs_review",
+          "detail": "sidewalk pixels = 2.7% of lower frame",
+          "value": 0.027098172909914734
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 2.7%",
+          "value": 0.027098172909914734
+        },
+        "not_obstructed": {
+          "status": "pass",
+          "detail": "vehicle pixels in footpath zone = 0.0%",
+          "value": 0.0
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 27.3% of lower frame",
+          "value": 0.27325540062209636
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.4% of road zone",
+          "value": 0.004474377704303819
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.05% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0005403003356822746
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 2.4% of lower frame",
+          "value": 0.024024215971401048
+        }
+      },
+      "score": 69.0,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_kogi_1",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.01859114546475581,
+      "buffer_frac_lower": 0.24411835875614646,
+      "vehicle_frac_lower": 0.1516152786030291,
+      "vehicle_frac_on_footpath_zone": 1.6528227457793335e-05,
+      "person_frac_on_road_zone": 0.005802303773262713,
+      "crossing_frac": 0.0,
+      "light_frac": 0.0006209421768288827
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "needs_review",
+          "detail": "sidewalk pixels = 1.9% of lower frame",
+          "value": 0.01859114546475581
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 1.9%",
+          "value": 0.01859114546475581
+        },
+        "not_obstructed": {
+          "status": "pass",
+          "detail": "vehicle pixels in footpath zone = 0.0%",
+          "value": 1.6528227457793335e-05
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 24.4% of lower frame",
+          "value": 0.24411835875614646
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.6% of road zone",
+          "value": 0.005802303773262713
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.06% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0006209421768288827
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 15.2% of lower frame",
+          "value": 0.1516152786030291
+        }
+      },
+      "score": 69.0,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_kogi_2",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.005627434853701695,
+      "buffer_frac_lower": 0.06364062684458614,
+      "vehicle_frac_lower": 0.06763357494082649,
+      "vehicle_frac_on_footpath_zone": 0.0430799785241532,
+      "person_frac_on_road_zone": 0.008067820420268082,
+      "crossing_frac": 0.0,
+      "light_frac": 6.918221108893225e-05
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "fail",
+          "detail": "sidewalk pixels = 0.6% of lower frame",
+          "value": 0.005627434853701695
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 0.6%",
+          "value": 0.005627434853701695
+        },
+        "not_obstructed": {
+          "status": "needs_review",
+          "detail": "no footpath detected to assess obstruction on",
+          "value": 0.0430799785241532
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 6.4% of lower frame",
+          "value": 0.06364062684458614
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.8% of road zone",
+          "value": 0.008067820420268082
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.01% of frame (daytime proxy \u2014 partial)",
+          "value": 6.918221108893225e-05
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 6.8% of lower frame",
+          "value": 0.06763357494082649
+        }
+      },
+      "score": 58.5,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_summ_0",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.006743797889122596,
+      "buffer_frac_lower": 0.3883355947641226,
+      "vehicle_frac_lower": 0.11961599496694711,
+      "vehicle_frac_on_footpath_zone": 0.09100207390648567,
+      "person_frac_on_road_zone": 0.007744639643164567,
+      "crossing_frac": 0.0,
+      "light_frac": 0.0002071380615234375
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "fail",
+          "detail": "sidewalk pixels = 0.7% of lower frame",
+          "value": 0.006743797889122596
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 0.7%",
+          "value": 0.006743797889122596
+        },
+        "not_obstructed": {
+          "status": "needs_review",
+          "detail": "no footpath detected to assess obstruction on",
+          "value": 0.09100207390648567
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 38.8% of lower frame",
+          "value": 0.3883355947641226
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.8% of road zone",
+          "value": 0.007744639643164567
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.02% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0002071380615234375
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 12.0% of lower frame",
+          "value": 0.11961599496694711
+        }
+      },
+      "score": 58.5,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_summ_1",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.0006534855167667667,
+      "buffer_frac_lower": 0.48489162991116114,
+      "vehicle_frac_lower": 0.36501442849099097,
+      "vehicle_frac_on_footpath_zone": 0.008842175508842176,
+      "person_frac_on_road_zone": 0.003626596434021028,
+      "crossing_frac": 0.0165103276570638,
+      "light_frac": 0.0
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "fail",
+          "detail": "sidewalk pixels = 0.1% of lower frame",
+          "value": 0.0006534855167667667
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 0.1%",
+          "value": 0.0006534855167667667
+        },
+        "not_obstructed": {
+          "status": "needs_review",
+          "detail": "no footpath detected to assess obstruction on",
+          "value": 0.008842175508842176
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 48.5% of lower frame",
+          "value": 0.48489162991116114
+        },
+        "safe_crossing": {
+          "status": "pass",
+          "detail": "crossing-marking pixels = 1.65% of frame",
+          "value": 0.0165103276570638
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.4% of road zone",
+          "value": 0.003626596434021028
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.00% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "needs_review",
+          "detail": "vehicle clutter = 36.5% of lower frame",
+          "value": 0.36501442849099097
+        }
+      },
+      "score": 63.5,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_summ_2",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.015959519606370192,
+      "buffer_frac_lower": 0.3853777371920072,
+      "vehicle_frac_lower": 0.006066542405348558,
+      "vehicle_frac_on_footpath_zone": 0.0015848185034726772,
+      "person_frac_on_road_zone": 0.02317336409235364,
+      "crossing_frac": 0.0,
+      "light_frac": 0.000264739990234375
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "needs_review",
+          "detail": "sidewalk pixels = 1.6% of lower frame",
+          "value": 0.015959519606370192
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 1.6%",
+          "value": 0.015959519606370192
+        },
+        "not_obstructed": {
+          "status": "pass",
+          "detail": "vehicle pixels in footpath zone = 0.2%",
+          "value": 0.0015848185034726772
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 38.5% of lower frame",
+          "value": 0.3853777371920072
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "needs_review",
+          "detail": "pedestrian pixels on carriageway = 2.3% of road zone",
+          "value": 0.02317336409235364
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.03% of frame (daytime proxy \u2014 partial)",
+          "value": 0.000264739990234375
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 0.6% of lower frame",
+          "value": 0.006066542405348558
+        }
+      },
+      "score": 63.5,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_veer_0",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.1080016915954416,
+      "buffer_frac_lower": 0.25049189814814815,
+      "vehicle_frac_lower": 0.0009808285849952517,
+      "vehicle_frac_on_footpath_zone": 0.0,
+      "person_frac_on_road_zone": 0.0,
+      "crossing_frac": 0.0,
+      "light_frac": 0.001648341049382716
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "pass",
+          "detail": "sidewalk pixels = 10.8% of lower frame",
+          "value": 0.1080016915954416
+        },
+        "footpath_width": {
+          "status": "pass",
+          "detail": "sidewalk pixel share (width proxy) = 10.8%",
+          "value": 0.1080016915954416
+        },
+        "not_obstructed": {
+          "status": "pass",
+          "detail": "vehicle pixels in footpath zone = 0.0%",
+          "value": 0.0
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 25.0% of lower frame",
+          "value": 0.25049189814814815
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.0% of road zone",
+          "value": 0.0
+        },
+        "lighting": {
+          "status": "pass",
+          "detail": "street-light/pole pixels = 0.16% of frame (daytime proxy \u2014 partial)",
+          "value": 0.001648341049382716
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 0.1% of lower frame",
+          "value": 0.0009808285849952517
+        }
+      },
+      "score": 82.0,
+      "band": "Safe"
+    }
+  },
+  {
+    "image": "blackspot_veer_1",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.013299798195631528,
+      "buffer_frac_lower": 0.29526798433048435,
+      "vehicle_frac_lower": 0.0007315408357075024,
+      "vehicle_frac_on_footpath_zone": 0.0,
+      "person_frac_on_road_zone": 0.0,
+      "crossing_frac": 0.0,
+      "light_frac": 0.0
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "needs_review",
+          "detail": "sidewalk pixels = 1.3% of lower frame",
+          "value": 0.013299798195631528
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 1.3%",
+          "value": 0.013299798195631528
+        },
+        "not_obstructed": {
+          "status": "pass",
+          "detail": "vehicle pixels in footpath zone = 0.0%",
+          "value": 0.0
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 29.5% of lower frame",
+          "value": 0.29526798433048435
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.0% of road zone",
+          "value": 0.0
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.00% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 0.1% of lower frame",
+          "value": 0.0007315408357075024
+        }
+      },
+      "score": 69.0,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_veer_2",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.1515150166191833,
+      "buffer_frac_lower": 0.4809576804368471,
+      "vehicle_frac_lower": 0.004839595204178537,
+      "vehicle_frac_on_footpath_zone": 0.003508113315574206,
+      "person_frac_on_road_zone": 0.00044106330025870256,
+      "crossing_frac": 0.0,
+      "light_frac": 1.4467592592592593e-05
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "pass",
+          "detail": "sidewalk pixels = 15.2% of lower frame",
+          "value": 0.1515150166191833
+        },
+        "footpath_width": {
+          "status": "pass",
+          "detail": "sidewalk pixel share (width proxy) = 15.2%",
+          "value": 0.1515150166191833
+        },
+        "not_obstructed": {
+          "status": "pass",
+          "detail": "vehicle pixels in footpath zone = 0.4%",
+          "value": 0.003508113315574206
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 48.1% of lower frame",
+          "value": 0.4809576804368471
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 0.0% of road zone",
+          "value": 0.00044106330025870256
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.00% of frame (daytime proxy \u2014 partial)",
+          "value": 1.4467592592592593e-05
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 0.5% of lower frame",
+          "value": 0.004839595204178537
+        }
+      },
+      "score": 80.5,
+      "band": "Safe"
+    }
+  },
+  {
     "image": "blackspot_vendor_road",
     "group": "blackspot",
     "road_class": "carriageway",
@@ -127,6 +1102,201 @@
       },
       "score": 35.5,
       "band": "Unsafe"
+    }
+  },
+  {
+    "image": "blackspot_yela_0",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 1.5653504460922658e-05,
+      "buffer_frac_lower": 0.09807246659444313,
+      "vehicle_frac_lower": 0.12602310326812563,
+      "vehicle_frac_on_footpath_zone": 0.0,
+      "person_frac_on_road_zone": 0.009551246638572975,
+      "crossing_frac": 0.0,
+      "light_frac": 0.0
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "fail",
+          "detail": "sidewalk pixels = 0.0% of lower frame",
+          "value": 1.5653504460922658e-05
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 0.0%",
+          "value": 1.5653504460922658e-05
+        },
+        "not_obstructed": {
+          "status": "needs_review",
+          "detail": "no footpath detected to assess obstruction on",
+          "value": 0.0
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 9.8% of lower frame",
+          "value": 0.09807246659444313
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "pass",
+          "detail": "pedestrian pixels on carriageway = 1.0% of road zone",
+          "value": 0.009551246638572975
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.00% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 12.6% of lower frame",
+          "value": 0.12602310326812563
+        }
+      },
+      "score": 58.5,
+      "band": "At-risk"
+    }
+  },
+  {
+    "image": "blackspot_yela_1",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.004211444929340733,
+      "buffer_frac_lower": 0.048689573396347385,
+      "vehicle_frac_lower": 0.08919823402380507,
+      "vehicle_frac_on_footpath_zone": 0.00586032113614613,
+      "person_frac_on_road_zone": 0.04942603884216756,
+      "crossing_frac": 0.0,
+      "light_frac": 0.00026102490686928426
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "fail",
+          "detail": "sidewalk pixels = 0.4% of lower frame",
+          "value": 0.004211444929340733
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 0.4%",
+          "value": 0.004211444929340733
+        },
+        "not_obstructed": {
+          "status": "needs_review",
+          "detail": "no footpath detected to assess obstruction on",
+          "value": 0.00586032113614613
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 4.9% of lower frame",
+          "value": 0.048689573396347385
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "fail",
+          "detail": "pedestrian pixels on carriageway = 4.9% of road zone",
+          "value": 0.04942603884216756
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.03% of frame (daytime proxy \u2014 partial)",
+          "value": 0.00026102490686928426
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 8.9% of lower frame",
+          "value": 0.08919823402380507
+        }
+      },
+      "score": 47.5,
+      "band": "Unsafe"
+    }
+  },
+  {
+    "image": "blackspot_yela_2",
+    "group": "blackspot",
+    "road_class": "carriageway",
+    "signals": {
+      "sidewalk_frac_lower": 0.0035155162101822134,
+      "buffer_frac_lower": 0.08031095686611622,
+      "vehicle_frac_lower": 0.12372725594719029,
+      "vehicle_frac_on_footpath_zone": 0.007902876713464744,
+      "person_frac_on_road_zone": 0.03960010513937163,
+      "crossing_frac": 0.0,
+      "light_frac": 0.0
+    },
+    "verdict": {
+      "criteria": {
+        "footpath_present": {
+          "status": "fail",
+          "detail": "sidewalk pixels = 0.4% of lower frame",
+          "value": 0.0035155162101822134
+        },
+        "footpath_width": {
+          "status": "fail",
+          "detail": "sidewalk pixel share (width proxy) = 0.4%",
+          "value": 0.0035155162101822134
+        },
+        "not_obstructed": {
+          "status": "needs_review",
+          "detail": "no footpath detected to assess obstruction on",
+          "value": 0.007902876713464744
+        },
+        "separation": {
+          "status": "pass",
+          "detail": "kerb/buffer/vegetation pixels = 8.0% of lower frame",
+          "value": 0.08031095686611622
+        },
+        "safe_crossing": {
+          "status": "needs_review",
+          "detail": "no crossing marking visible in this frame (may exist elsewhere)",
+          "value": 0.0
+        },
+        "people_on_road": {
+          "status": "needs_review",
+          "detail": "pedestrian pixels on carriageway = 4.0% of road zone",
+          "value": 0.03960010513937163
+        },
+        "lighting": {
+          "status": "needs_review",
+          "detail": "street-light/pole pixels = 0.00% of frame (daytime proxy \u2014 partial)",
+          "value": 0.0
+        },
+        "speed_lanes": {
+          "status": "needs_review",
+          "detail": "not assessable from a single image \u2014 needs OSM road class/speed limit",
+          "value": null
+        },
+        "sight_lines": {
+          "status": "pass",
+          "detail": "vehicle clutter = 12.4% of lower frame",
+          "value": 0.12372725594719029
+        }
+      },
+      "score": 53.0,
+      "band": "At-risk"
     }
   },
   {
