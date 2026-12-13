@@ -60,9 +60,13 @@ const CORE_RADIUS = [
   14, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 8, 14, 10], HOVER_BONUS],
   17, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 10, 14, 13], HOVER_BONUS],
 ];
+// Kept tight at city zoom (10) so two real blackspots that sit only a few
+// km apart (e.g. Yelahanka <-> Kogilu Cross, ~2.2km) read as two distinct
+// dots instead of their soft halos fusing into one blob. Opens back up by
+// zoom 14+ where spacing on screen is no longer tight.
 const GLOW_RADIUS = [
   "interpolate", ["linear"], ["zoom"],
-  10, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 11, 14, 15], GLOW_HOVER_BONUS],
+  10, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 6, 14, 8], GLOW_HOVER_BONUS],
   14, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 15, 14, 19], GLOW_HOVER_BONUS],
   17, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 19, 14, 25], GLOW_HOVER_BONUS],
 ];
@@ -129,7 +133,7 @@ function addSourcesAndLayers(map, data) {
       paint: {
         "circle-radius": GLOW_RADIUS,
         "circle-color": STATUS_COLOR,
-        "circle-blur": 1,
+        "circle-blur": 0.7,
         "circle-opacity": GLOW_OPACITY,
         "circle-emissive-strength": 1,
         "circle-radius-transition": HOVER_TRANSITION,
@@ -205,6 +209,8 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
   const styleGroupRef = useRef("standard");
   const hoveredIdRef = useRef(null);
   const prevSelectedId = useRef(null);
+  const seenHotspotsRef = useRef(false);
+  const geocodeRefitDoneRef = useRef(false);
   const [division, setDivision] = useState("All");
   const [unfundedOnly, setUnfundedOnly] = useState(false);
 
@@ -296,6 +302,27 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
     if (!map || !loadedRef.current) return;
     map.getSource("spots")?.setData(spotsGeoJSON(hotspots, fundedByHotspot));
   }, [hotspots, fundedByHotspot]);
+
+  // The mount effect fits the city view using each hotspot's seed lat/lon,
+  // before the async geocode (App.jsx) has resolved — a hotspot whose real
+  // geocoded position lands meaningfully away from its seed can end up
+  // outside that original frame. hotspots changes reference exactly once
+  // more, when geocoding finishes; re-fit then so every pin ends up inside
+  // the city view the user actually sees.
+  useEffect(() => {
+    if (!seenHotspotsRef.current) {
+      seenHotspotsRef.current = true;
+      return;
+    }
+    if (geocodeRefitDoneRef.current) return;
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    geocodeRefitDoneRef.current = true;
+    const bounds = cityBounds(hotspots);
+    if (bounds) {
+      map.fitBounds(bounds, { pitch: CITY_VIEW.pitch, bearing: CITY_VIEW.bearing, padding: 60, maxZoom: 12, duration: 1200 });
+    }
+  }, [hotspots]);
 
   // Division / unfunded-only filter chips.
   useEffect(() => {

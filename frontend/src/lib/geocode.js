@@ -56,6 +56,32 @@ export async function geocodeHotspots(hotspots, token) {
     })
   );
 
+  // Two distinct hotspots resolving to the exact same point means the
+  // match was too generic — e.g. the geocoder weighting a shared road name
+  // (both Byatarayanapura and Yelahanka are "Ballari Rd") over a less
+  // common junction name, collapsing two real, distinct locations onto one
+  // pixel. Don't silently render them on top of each other: fall back to
+  // each hotspot's own curated seed coordinate instead, and drop the
+  // colliding entries from the cache so they're retried next session.
+  const seen = new Map();
+  for (const [id, coord] of results) {
+    const key = `${coord.lat.toFixed(5)},${coord.lon.toFixed(5)}`;
+    if (!seen.has(key)) seen.set(key, []);
+    seen.get(key).push(id);
+  }
+  const collidingIds = new Set();
+  for (const ids of seen.values()) {
+    if (ids.length > 1) ids.forEach((id) => collidingIds.add(id));
+  }
+
+  const finalResults = results.map(([id, coord]) => {
+    if (!collidingIds.has(id)) return [id, coord];
+    delete cache[id];
+    cacheChanged = true;
+    const h = hotspots.find((x) => x.id === id);
+    return [id, { lat: h.lat, lon: h.lon }];
+  });
+
   if (cacheChanged) saveCache(cache);
-  return Object.fromEntries(results);
+  return Object.fromEntries(finalResults);
 }
