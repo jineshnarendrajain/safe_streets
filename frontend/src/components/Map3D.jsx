@@ -192,7 +192,7 @@ function applyLightPreset(map, preset) {
   map.setConfigProperty("basemap", "showRoadLabels", true);
 }
 
-export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot, basemap, legendVisible }) {
+export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot, basemap, legendVisible, recenterTick }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const popupRef = useRef(null);
@@ -313,7 +313,10 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
   }, [basemap]);
 
   // Mark the selected pin (thicker ring via feature-state), fly to it, and
-  // draw/update its problem highlights.
+  // draw/update its problem highlights. Dismissing (selectedId -> null)
+  // only clears the ring and the highlights — the camera stays where the
+  // user left it; "return to city view" is its own control (see the
+  // recenterTick effect below), not something that fires on every dismiss.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
@@ -327,12 +330,6 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
     prevSelectedId.current = selectedId;
 
     if (!selectedId) {
-      const bounds = cityBounds(hotspots);
-      if (bounds) {
-        map.fitBounds(bounds, { pitch: CITY_VIEW.pitch, bearing: CITY_VIEW.bearing, padding: 60, maxZoom: 12, duration: 1500 });
-      } else {
-        map.easeTo({ ...CITY_VIEW, duration: 1500 });
-      }
       map.getSource("highlights")?.setData({ type: "FeatureCollection", features: [] });
       return;
     }
@@ -344,6 +341,24 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
     const resolved = resolvedHighlights(fundedByHotspot[selectedId] || []);
     map.getSource("highlights")?.setData(highlightFeatures(h, resolved));
   }, [selectedId, hotspots, fundedByHotspot]);
+
+  // "Return to city view" — the only thing that flies back out, triggered
+  // explicitly via MapControls, never automatically on dismiss.
+  const firstRecenter = useRef(true);
+  useEffect(() => {
+    if (firstRecenter.current) {
+      firstRecenter.current = false;
+      return;
+    }
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    const bounds = cityBounds(hotspots);
+    if (bounds) {
+      map.fitBounds(bounds, { pitch: CITY_VIEW.pitch, bearing: CITY_VIEW.bearing, padding: 60, maxZoom: 12, duration: 1500 });
+    } else {
+      map.easeTo({ ...CITY_VIEW, duration: 1500 });
+    }
+  }, [recenterTick]);
 
   if (TOKEN_MISSING) {
     return <div className="map-notice">Add your Mapbox token to frontend/.env (VITE_MAPBOX_TOKEN) to see the map.</div>;

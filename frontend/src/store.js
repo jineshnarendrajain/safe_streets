@@ -57,6 +57,12 @@ export const useStore = create((set, get) => ({
   basemap: LIGHT_PRESET,
   setBasemap: (basemap) => set({ basemap }),
 
+  // Bumped by the "return to city view" control. Dismissing a location
+  // (Esc/close/drag/empty-map-click) does NOT recenter on its own — the
+  // camera stays put; this is the only thing that flies back to the city.
+  recenterTick: 0,
+  requestRecenter: () => set((s) => ({ recenterTick: s.recenterTick + 1 })),
+
   legendVisible: true,
   setLegendVisible: (v) => set({ legendVisible: v }),
 

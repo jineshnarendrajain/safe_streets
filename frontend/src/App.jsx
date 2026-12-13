@@ -2,6 +2,7 @@ import { useEffect, useMemo } from "react";
 import data from "./data/Bengaluru_safety_data.json";
 import Map3D from "./components/Map3D.jsx";
 import CityChip from "./components/CityChip.jsx";
+import SearchBar from "./components/SearchBar.jsx";
 import InfoPanel from "./components/InfoPanel.jsx";
 import MapControls from "./components/MapControls.jsx";
 import LocationSheet from "./components/LocationSheet.jsx";
@@ -24,6 +25,7 @@ export default function App() {
   const includedIds = useStore((s) => s.includedIds);
   const basemap = useStore((s) => s.basemap);
   const legendVisible = useStore((s) => s.legendVisible);
+  const recenterTick = useStore((s) => s.recenterTick);
   const infoOpen = useStore((s) => s.infoOpen);
   const setInfoOpen = useStore((s) => s.setInfoOpen);
   const detectionOpen = useStore((s) => s.detectionOpen);
@@ -60,11 +62,14 @@ export default function App() {
           fundedByHotspot={fundedByHotspot}
           basemap={basemap}
           legendVisible={legendVisible}
+          recenterTick={recenterTick}
         />
         <MapControls />
       </div>
 
       <CityChip cityStats={data.cityStats} onInfo={() => setInfoOpen(true)} />
+
+      <SearchBar />
 
       <FirstRunHint />
 

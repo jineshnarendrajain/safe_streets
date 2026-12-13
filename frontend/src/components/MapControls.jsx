@@ -1,4 +1,4 @@
-import { Moon, Sunset, Satellite, Layers } from "lucide-react";
+import { Moon, Sunset, Satellite, Layers, Home } from "lucide-react";
 import { useStore } from "../store.js";
 
 const BASEMAPS = [
@@ -12,9 +12,19 @@ export default function MapControls() {
   const setBasemap = useStore((s) => s.setBasemap);
   const legendVisible = useStore((s) => s.legendVisible);
   const setLegendVisible = useStore((s) => s.setLegendVisible);
+  const requestRecenter = useStore((s) => s.requestRecenter);
 
   return (
     <div className="map-controls">
+      <button
+        className="map-control-btn"
+        onClick={requestRecenter}
+        title="Return to city view"
+        aria-label="Return to city view"
+      >
+        <Home size={16} />
+      </button>
+      <div className="map-controls-sep" />
       <button
         className={"map-control-btn" + (legendVisible ? " active" : "")}
         onClick={() => setLegendVisible(!legendVisible)}

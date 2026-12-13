@@ -1,8 +1,22 @@
 import Cite from "./Cite.jsx";
 
 export default function CriterionCard({ criterion, intervention, funded, disabledOverBudget, onFund }) {
-  if (!intervention) return null;
   const Icon = criterion.Icon;
+
+  if (!intervention) {
+    return (
+      <div className="criterion-card">
+        <div className="criterion-card-head">
+          <Icon size={14} />
+          <span>{criterion.label}</span>
+        </div>
+        <p className="criterion-card-roadmap">
+          No costed fix yet for this one — none of the 6 modelled interventions directly
+          addresses it (roadmap).
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="criterion-card">
