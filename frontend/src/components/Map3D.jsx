@@ -66,9 +66,10 @@ const GLOW_RADIUS = [
   14, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 15, 14, 19], GLOW_HOVER_BONUS],
   17, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 19, 14, 25], GLOW_HOVER_BONUS],
 ];
-const CORE_OPACITY = ["case", ["boolean", ["feature-state", "hover"], false], 1, 0.95];
+const CORE_OPACITY = 1;
 const GLOW_OPACITY = ["case", ["boolean", ["feature-state", "hover"], false], 0.4, 0.22];
-const STROKE_WIDTH = ["case", ["boolean", ["feature-state", "selected"], false], 3, 1.5];
+const STROKE_WIDTH = ["case", ["boolean", ["feature-state", "selected"], false], 3.5, 1.5];
+const STROKE_OPACITY = ["case", ["boolean", ["feature-state", "selected"], false], 1, 0.8];
 
 const STATUS_LABEL = { unsafe: "Unsafe", "at-risk": "At-risk", safe: "Safe", funded: "Funded" };
 
@@ -130,6 +131,7 @@ function addSourcesAndLayers(map, data) {
         "circle-color": STATUS_COLOR,
         "circle-blur": 1,
         "circle-opacity": GLOW_OPACITY,
+        "circle-emissive-strength": 1,
         "circle-radius-transition": HOVER_TRANSITION,
         "circle-opacity-transition": HOVER_TRANSITION,
       },
@@ -144,9 +146,10 @@ function addSourcesAndLayers(map, data) {
         "circle-color": STATUS_COLOR,
         "circle-stroke-width": STROKE_WIDTH,
         "circle-stroke-color": "#ffffff",
+        "circle-stroke-opacity": STROKE_OPACITY,
         "circle-opacity": CORE_OPACITY,
+        "circle-emissive-strength": 1,
         "circle-radius-transition": HOVER_TRANSITION,
-        "circle-opacity-transition": HOVER_TRANSITION,
         "circle-stroke-width-transition": HOVER_TRANSITION,
       },
     });
@@ -164,6 +167,7 @@ function addSourcesAndLayers(map, data) {
         "line-color": ["case", ["get", "resolved"], "#15976A", "#E35728"],
         "line-width": ["case", ["==", ["get", "kind"], "unlit"], 5, 4],
         "line-dasharray": ["case", ["==", ["get", "kind"], "unlit"], ["literal", [0.5, 1.5]], ["literal", [1, 0]]],
+        "line-emissive-strength": 1,
       },
     });
     map.addLayer({
@@ -178,6 +182,7 @@ function addSourcesAndLayers(map, data) {
         "circle-opacity": 0.35,
         "circle-stroke-width": 2,
         "circle-stroke-color": ["case", ["get", "resolved"], "#15976A", "#E35728"],
+        "circle-emissive-strength": 1,
       },
     });
   }
