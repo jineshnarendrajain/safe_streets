@@ -29,28 +29,95 @@ export const LIGHT_PRESET = "night";
 const token = import.meta.env.VITE_MAPBOX_TOKEN;
 const TOKEN_MISSING = !token || token === "your_token_here";
 
-// Mirrors the --risk-low/mid/high and --funded tokens in index.css — Mapbox
-// paint expressions need literal colors, not CSS custom properties.
-const RISK_COLOR = ["interpolate", ["linear"], ["get", "fatal"], 6, "#F7B500", 10, "#F2683C", 14, "#E5484D"];
-const SPOT_COLOR = ["case", ["boolean", ["get", "funded"], false], "#2FB380", RISK_COLOR];
+const MOTION_OK = typeof window !== "undefined" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const HOVER_TRANSITION = { duration: MOTION_OK ? 150 : 0 };
+
+// Mirrors --unsafe/--at-risk/--safe in index.css — Mapbox paint expressions
+// need literal colors, not CSS custom properties. "safe" covers both a
+// genuinely safe detection verdict and a funded fix — same color, same
+// meaning to a planner reading the map.
+const STATUS_COLOR = [
+  "match",
+  ["get", "status"],
+  "unsafe", "#E35728",
+  "at-risk", "#D98A1E",
+  "safe", "#15976A",
+  "funded", "#15976A",
+  "#D98A1E",
+];
+
+// Small, tidy dots: ~6-13px, nudged by fatalities, scaling gently with zoom
+// so they don't balloon on zoom-in. A "zoom" expression must be the direct,
+// top-level input of its interpolate (GL JS rejects it nested inside a "+"
+// or "case") — so the hover bump is added to each zoom stop's own output,
+// not wrapped around the whole expression.
+const HOVER_BONUS = ["case", ["boolean", ["feature-state", "hover"], false], 3, 0];
+const GLOW_HOVER_BONUS = ["case", ["boolean", ["feature-state", "hover"], false], 6, 0];
+
+const CORE_RADIUS = [
+  "interpolate", ["linear"], ["zoom"],
+  10, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 6, 14, 8], HOVER_BONUS],
+  14, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 8, 14, 10], HOVER_BONUS],
+  17, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 10, 14, 13], HOVER_BONUS],
+];
+const GLOW_RADIUS = [
+  "interpolate", ["linear"], ["zoom"],
+  10, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 11, 14, 15], GLOW_HOVER_BONUS],
+  14, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 15, 14, 19], GLOW_HOVER_BONUS],
+  17, ["+", ["interpolate", ["linear"], ["get", "fatal"], 6, 19, 14, 25], GLOW_HOVER_BONUS],
+];
+const CORE_OPACITY = ["case", ["boolean", ["feature-state", "hover"], false], 1, 0.95];
+const GLOW_OPACITY = ["case", ["boolean", ["feature-state", "hover"], false], 0.4, 0.22];
+const STROKE_WIDTH = ["case", ["boolean", ["feature-state", "selected"], false], 3, 1.5];
+
+const STATUS_LABEL = { unsafe: "Unsafe", "at-risk": "At-risk", safe: "Safe", funded: "Funded" };
+
+// No detection coverage for a spot? Fall back to the same crash-fatality
+// tiering the pre-redesign UI used (>=11 = the worse half of this list) —
+// never invent a verdict the data doesn't support.
+function statusOf(h, funded) {
+  if (funded) return "funded";
+  const band = h.detection?.band;
+  if (band === "Safe") return "safe";
+  if (band === "At-risk") return "at-risk";
+  if (band === "Unsafe") return "unsafe";
+  return h.crashFatalities >= 11 ? "unsafe" : "at-risk";
+}
 
 function spotsGeoJSON(hotspots, fundedByHotspot) {
   return {
     type: "FeatureCollection",
-    features: hotspots.map((h) => ({
-      type: "Feature",
-      id: h.id,
-      properties: {
+    features: hotspots.map((h) => {
+      const funded = (fundedByHotspot[h.id] || []).length > 0;
+      return {
+        type: "Feature",
         id: h.id,
-        name: h.name,
-        division: h.division,
-        fatal: h.crashFatalities,
-        funded: (fundedByHotspot[h.id] || []).length > 0,
-        detectionBand: h.detection?.band ?? null,
-      },
-      geometry: { type: "Point", coordinates: [h.lon, h.lat] },
-    })),
+        properties: {
+          id: h.id,
+          name: h.name,
+          road: h.road,
+          division: h.division,
+          fatal: h.crashFatalities,
+          est: !!h.est,
+          score: h.detection?.score ?? null,
+          detectionBand: h.detection?.band ?? null,
+          funded,
+          status: statusOf(h, funded),
+        },
+        geometry: { type: "Point", coordinates: [h.lon, h.lat] },
+      };
+    }),
   };
+}
+
+function tooltipHTML(p) {
+  return (
+    `<div class="pin-tip">` +
+    `<div class="pin-tip-name">${p.name}</div>` +
+    `<span class="pin-tip-chip pin-tip-${p.status}">${STATUS_LABEL[p.status]} · ${p.fatal}${p.est ? " est." : ""} fatal</span>` +
+    (p.detectionBand ? `<div class="pin-tip-note">auto-detected from street imagery${p.score != null ? ` (${p.score})` : ""}</div>` : "") +
+    `</div>`
+  );
 }
 
 function buildFilter(division, unfundedOnly) {
@@ -71,10 +138,12 @@ function addSourcesAndLayers(map, data) {
       source: "spots",
       slot: "top",
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["get", "fatal"], 6, 16, 14, 36],
-        "circle-color": SPOT_COLOR,
+        "circle-radius": GLOW_RADIUS,
+        "circle-color": STATUS_COLOR,
         "circle-blur": 1,
-        "circle-opacity": 0.3,
+        "circle-opacity": GLOW_OPACITY,
+        "circle-radius-transition": HOVER_TRANSITION,
+        "circle-opacity-transition": HOVER_TRANSITION,
       },
     });
     map.addLayer({
@@ -83,11 +152,14 @@ function addSourcesAndLayers(map, data) {
       source: "spots",
       slot: "top",
       paint: {
-        "circle-radius": ["interpolate", ["linear"], ["get", "fatal"], 6, 6, 14, 12],
-        "circle-color": SPOT_COLOR,
-        "circle-stroke-width": 1.5,
-        "circle-stroke-color": "#0B1220",
-        "circle-opacity": 0.95,
+        "circle-radius": CORE_RADIUS,
+        "circle-color": STATUS_COLOR,
+        "circle-stroke-width": STROKE_WIDTH,
+        "circle-stroke-color": "#ffffff",
+        "circle-opacity": CORE_OPACITY,
+        "circle-radius-transition": HOVER_TRANSITION,
+        "circle-opacity-transition": HOVER_TRANSITION,
+        "circle-stroke-width-transition": HOVER_TRANSITION,
       },
     });
   }
@@ -101,7 +173,7 @@ function addSourcesAndLayers(map, data) {
       slot: "top",
       filter: ["in", ["get", "kind"], ["literal", ["footpath", "unlit"]]],
       paint: {
-        "line-color": ["case", ["get", "resolved"], "#2FB380", "#E5484D"],
+        "line-color": ["case", ["get", "resolved"], "#15976A", "#E35728"],
         "line-width": ["case", ["==", ["get", "kind"], "unlit"], 5, 4],
         "line-dasharray": ["case", ["==", ["get", "kind"], "unlit"], ["literal", [0.5, 1.5]], ["literal", [1, 0]]],
       },
@@ -114,10 +186,10 @@ function addSourcesAndLayers(map, data) {
       filter: ["==", ["get", "kind"], "crossing"],
       paint: {
         "circle-radius": 10,
-        "circle-color": ["case", ["get", "resolved"], "#2FB380", "#E5484D"],
+        "circle-color": ["case", ["get", "resolved"], "#15976A", "#E35728"],
         "circle-opacity": 0.35,
         "circle-stroke-width": 2,
-        "circle-stroke-color": ["case", ["get", "resolved"], "#2FB380", "#E5484D"],
+        "circle-stroke-color": ["case", ["get", "resolved"], "#15976A", "#E35728"],
       },
     });
   }
@@ -138,6 +210,8 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
   const popupRef = useRef(null);
   const loadedRef = useRef(false);
   const styleGroupRef = useRef("standard");
+  const hoveredIdRef = useRef(null);
+  const prevSelectedId = useRef(null);
   const [division, setDivision] = useState("All");
   const [unfundedOnly, setUnfundedOnly] = useState(false);
 
@@ -180,24 +254,31 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
     });
 
     map.on("click", "spots-core", (e) => onSelect(e.features[0].properties.id));
-    map.on("mouseenter", "spots-core", (e) => {
-      map.getCanvas().style.cursor = "pointer";
+
+    map.on("mousemove", "spots-core", (e) => {
+      if (!e.features.length) return;
       const f = e.features[0];
+      if (hoveredIdRef.current !== null && hoveredIdRef.current !== f.id) {
+        map.setFeatureState({ source: "spots", id: hoveredIdRef.current }, { hover: false });
+      }
+      hoveredIdRef.current = f.id;
+      map.setFeatureState({ source: "spots", id: f.id }, { hover: true });
+      map.getCanvas().style.cursor = "pointer";
+
       popupRef.current?.remove();
-      popupRef.current = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 14 })
+      popupRef.current = new mapboxgl.Popup({ closeButton: false, closeOnClick: false, offset: 16, className: "pin-popup" })
         .setLngLat(f.geometry.coordinates)
-        .setHTML(
-          `<div class="map-popup"><b>${f.properties.name}</b><br/>${f.properties.fatal} crash fatalities (BTP ranking)` +
-            (f.properties.detectionBand
-              ? `<br/><span class="popup-detection">auto-detected: ${f.properties.detectionBand}</span>`
-              : "") +
-            `</div>`
-        )
+        .setHTML(tooltipHTML(f.properties))
         .addTo(map);
     });
     map.on("mouseleave", "spots-core", () => {
+      if (hoveredIdRef.current !== null) {
+        map.setFeatureState({ source: "spots", id: hoveredIdRef.current }, { hover: false });
+        hoveredIdRef.current = null;
+      }
       map.getCanvas().style.cursor = "";
       popupRef.current?.remove();
+      popupRef.current = null;
     });
 
     return () => {
@@ -237,10 +318,19 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
     }
   }, [basemap]);
 
-  // Fly to the selected hotspot and draw/update its problem highlights.
+  // Mark the selected pin (thicker ring via feature-state), fly to it, and
+  // draw/update its problem highlights.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
+
+    if (prevSelectedId.current !== null && prevSelectedId.current !== selectedId) {
+      map.setFeatureState({ source: "spots", id: prevSelectedId.current }, { selected: false });
+    }
+    if (selectedId != null) {
+      map.setFeatureState({ source: "spots", id: selectedId }, { selected: true });
+    }
+    prevSelectedId.current = selectedId;
 
     if (!selectedId) {
       const bounds = cityBounds(hotspots);
@@ -255,7 +345,7 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
 
     const h = hotspots.find((x) => x.id === selectedId);
     if (!h) return;
-    map.flyTo({ center: [h.lon, h.lat], zoom: 15.5, pitch: 55, bearing: -10, duration: 2000 });
+    map.flyTo({ center: [h.lon, h.lat], zoom: 16, pitch: 60, duration: 1800 });
 
     const resolved = resolvedHighlights(fundedByHotspot[selectedId] || []);
     map.getSource("highlights")?.setData(highlightFeatures(h, resolved));
@@ -290,12 +380,16 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
       {legendVisible && (
         <div className="map-legend">
           <div className="legend-row">
-            <span className="legend-ramp" />
-            <span>Risk (fatalities, low → high)</span>
+            <span className="legend-dot legend-dot-unsafe" />
+            <span>Unsafe</span>
           </div>
           <div className="legend-row">
-            <span className="legend-swatch legend-swatch-funded" />
-            <span>Funded</span>
+            <span className="legend-dot legend-dot-atrisk" />
+            <span>At-risk</span>
+          </div>
+          <div className="legend-row">
+            <span className="legend-dot legend-dot-safe" />
+            <span>Safe / funded</span>
           </div>
           <p className="legend-caption">Marker size = crash fatalities (BTP blackspot ranking, not pedestrian-specific).</p>
         </div>
