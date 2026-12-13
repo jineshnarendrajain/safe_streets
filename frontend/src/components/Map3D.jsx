@@ -19,8 +19,12 @@ function cityBounds(hotspots) {
   return bounds;
 }
 
-const STANDARD_STYLE = "mapbox://styles/mapbox/standard";
 const SATELLITE_STYLE = "mapbox://styles/mapbox/standard-satellite";
+
+// Single switch for the map's look — change these two lines to flip the
+// whole product dark<->light. Defaults to the dark 3D "night" preset.
+export const MAP_STYLE = "mapbox://styles/mapbox/standard";
+export const LIGHT_PRESET = "night";
 
 const token = import.meta.env.VITE_MAPBOX_TOKEN;
 const TOKEN_MISSING = !token || token === "your_token_here";
@@ -148,7 +152,7 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
     mapboxgl.accessToken = token;
     const map = new mapboxgl.Map({
       container: containerRef.current,
-      style: STANDARD_STYLE,
+      style: MAP_STYLE,
       ...CITY_VIEW,
       antialias: true,
     });
@@ -227,7 +231,7 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
     const wantGroup = basemap === "satellite" ? "satellite" : "standard";
     if (wantGroup !== styleGroupRef.current) {
       styleGroupRef.current = wantGroup;
-      map.setStyle(wantGroup === "satellite" ? SATELLITE_STYLE : STANDARD_STYLE);
+      map.setStyle(wantGroup === "satellite" ? SATELLITE_STYLE : MAP_STYLE);
     } else if (wantGroup === "standard") {
       applyLightPreset(map, basemap);
     }

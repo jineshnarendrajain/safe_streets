@@ -12,8 +12,21 @@
   --funded: #2fb380; --funded-soft: #0f241c;
 
   /* type */
-  --sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --sans: "Inter", system-ui, -apple-system, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* floating "glass" surfaces over the map — map-first redesign */
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-bg-hover: rgba(255, 255, 255, 0.97);
+  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --glass-ink: #15212d;
+  --glass-muted: #5e6e7c;
+  --unsafe: #e35728;
+  --at-risk: #d98a1e;
+  --safe: #15976a;
+  --blue: #2e86c1;
+  --r-glass: 16px;
 
   /* type scale — clear size+weight+colour contrast, not one size everywhere */
   --t-hero: 42px; --t-title: 22px; --t-h: 17px; --t-label: 13px;
@@ -39,59 +52,15 @@ body {
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 .page {
-  display: flex;
-  flex-direction: column;
+  position: relative;
   height: 100vh;
+  width: 100%;
+  overflow: hidden;
 }
 
-/* ---------- top bar ---------- */
+/* ---------- map-first shell: the map is the only full-bleed layer ---------- */
 
-.app-header {
-  flex: 0 0 auto;
-  height: 56px;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 0 20px;
-  background: var(--panel-2);
-  border-bottom: 1px solid var(--border);
-}
-
-.app-header-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-
-.basemap-group { display: flex; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; }
-.basemap-group .topbar-btn { border: none; border-radius: 0; }
-
-.topbar-btn {
-  font: 500 14px var(--sans);
-  color: var(--muted);
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
-  padding: 7px 12px;
-  cursor: pointer;
-}
-.topbar-btn:hover { color: var(--ink); }
-.topbar-btn.active { color: var(--ink); background: var(--accent-soft); border-color: var(--accent); }
-
-/* ---------- three-zone layout ---------- */
-
-.app {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 300px 1fr;
-  min-height: 0;
-}
-.app.with-detail { grid-template-columns: 300px 1fr 300px; }
-
-.sidebar {
-  background: var(--panel);
-  padding: 20px;
-  overflow-y: auto;
-  border-right: 1px solid var(--border);
-}
-
-.map-pane { position: relative; }
+.map-shell { position: absolute; inset: 0; }
 
 .map-notice {
   position: absolute;
@@ -106,12 +75,140 @@ body {
   font-size: 16px;
 }
 
-.detail-sidebar {
-  background: var(--panel);
-  padding: 20px;
-  overflow-y: auto;
-  border-left: 1px solid var(--border);
+/* ---------- city chip + info (i) — top-right ---------- */
+
+.city-chip {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 32px);
+  padding: 9px 8px 9px 16px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  box-shadow: var(--glass-shadow);
+  font-family: var(--sans);
+  font-size: 13.5px;
+  color: var(--glass-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+.city-chip-text { overflow: hidden; text-overflow: ellipsis; }
+.city-chip-text .dot { margin: 0 6px; color: var(--glass-muted); }
+.city-chip-info {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: none;
+  background: rgba(21, 33, 45, 0.06);
+  color: var(--glass-muted);
+  cursor: pointer;
+}
+.city-chip-info:hover { background: rgba(21, 33, 45, 0.12); color: var(--glass-ink); }
+
+.info-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+}
+.info-panel {
+  position: absolute;
+  top: 66px;
+  right: 16px;
+  width: min(380px, calc(100vw - 32px));
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  padding: 20px 22px;
+  background: var(--glass-bg-hover);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-glass);
+  box-shadow: var(--glass-shadow);
+  font-family: var(--sans);
+  color: var(--glass-ink);
+  animation: info-in 0.22s ease-out;
+}
+@keyframes info-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .info-panel { animation: none; }
+}
+.info-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.info-head h2 { margin: 0; font: 600 16px var(--sans); }
+.info-close { border: none; background: none; color: var(--glass-muted); cursor: pointer; padding: 2px; display: flex; }
+.info-close:hover { color: var(--glass-ink); }
+
+.info-honesty { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.info-honesty li { display: flex; align-items: flex-start; gap: 9px; font-size: 13px; line-height: 1.45; color: var(--glass-ink); }
+.info-honesty-icon { flex: 0 0 auto; margin-top: 1px; color: var(--blue); }
+
+.info-detection-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: 16px;
+  padding: 9px 12px;
+  border: 1px solid rgba(21, 33, 45, 0.12);
+  border-radius: 10px;
+  background: rgba(46, 134, 193, 0.07);
+  color: var(--blue);
+  font: 500 13px var(--sans);
+  cursor: pointer;
+  text-align: left;
+}
+.info-detection-link:hover { background: rgba(46, 134, 193, 0.13); }
+
+.info-panel h3 { margin: 0 0 8px; font: 600 11.5px var(--sans); text-transform: uppercase; letter-spacing: 0.04em; color: var(--glass-muted); }
+.info-sources { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.info-sources li { font-size: 12.5px; color: var(--glass-muted); line-height: 1.4; }
+.info-sources a { color: var(--blue); text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
+.info-sources a:hover { text-decoration: underline; }
+.info-method { font-size: 11.5px; color: var(--glass-muted); line-height: 1.5; margin: 0; padding-top: 10px; border-top: 1px solid rgba(21, 33, 45, 0.08); }
+
+/* ---------- map view controls (basemap + legend) — bottom-right, above nav control ---------- */
+
+.map-controls {
+  position: absolute;
+  bottom: 120px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  box-shadow: var(--glass-shadow);
+  overflow: hidden;
+}
+.map-control-btn {
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: none;
+  color: var(--glass-muted);
+  cursor: pointer;
+}
+.map-control-btn:hover { color: var(--glass-ink); background: rgba(21, 33, 45, 0.06); }
+.map-control-btn.active { color: var(--blue); background: rgba(46, 134, 193, 0.1); }
+.map-controls-sep { height: 1px; background: rgba(21, 33, 45, 0.08); margin: 0 6px; }
 
 /* ---------- map furniture ---------- */
 
@@ -577,21 +674,6 @@ details[open] .loc-row .chevron { transform: rotate(90deg); }
    overrides reliably win the cascade over same-specificity rules above,
    regardless of where in the file those happen to sit. */
 @media (max-width: 760px) {
-  .app-header { flex-wrap: wrap; height: auto; min-height: 56px; padding: 8px 16px; row-gap: 8px; }
-  .app-header-right { flex-wrap: wrap; }
-
-  .app, .app.with-detail {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 60vh auto;
-    overflow-y: auto;
-  }
-  .sidebar, .detail-sidebar {
-    border: none;
-    border-bottom: 1px solid var(--border);
-    max-height: 70vh;
-  }
-  .map-pane { min-height: 60vh; }
-
   /* 4 equal 1fr columns don't leave room for "₹4.8cr"/"61%" at this width
      and overflow the card uncropped — 2x2 fits the same numbers legibly. */
   .report-hero { grid-template-columns: repeat(2, 1fr); gap: 16px; }
