@@ -60,6 +60,9 @@ export default function LocationSheet() {
   const expandedFunded = expandedIntervention ? fundedIds.includes(expandedIntervention.id) : false;
   const expandedOverBudget =
     expandedIntervention && !expandedFunded && totalCost + expandedIntervention.cost_cr > budget;
+  const expandedIssuesCount = expandedIntervention
+    ? failingCriteria.filter((c) => c.fix === expandedIntervention.id).length
+    : 0;
 
   function fund(ivId) {
     toggleIntervention(hotspot.id, ivId);
@@ -137,6 +140,7 @@ export default function LocationSheet() {
                   intervention={expandedIntervention}
                   funded={expandedFunded}
                   disabledOverBudget={expandedOverBudget}
+                  issuesCount={expandedIssuesCount}
                   onFund={() => fund(expandedIntervention.id)}
                 />
               )}

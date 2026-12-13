@@ -1,6 +1,6 @@
 import Cite from "./Cite.jsx";
 
-export default function CriterionCard({ criterion, intervention, funded, disabledOverBudget, onFund }) {
+export default function CriterionCard({ criterion, intervention, funded, disabledOverBudget, issuesCount, onFund }) {
   const Icon = criterion.Icon;
 
   if (!intervention) {
@@ -25,6 +25,9 @@ export default function CriterionCard({ criterion, intervention, funded, disable
         <span>{criterion.label}</span>
       </div>
       <div className="criterion-card-fix">{intervention.label}</div>
+      {issuesCount > 1 && (
+        <p className="criterion-card-multi">Fixes {issuesCount} issues here</p>
+      )}
       <div className="criterion-card-figs">
         <span className="pct">
           −{Math.round(intervention.crashReduction * 100)}%<Cite src="fhwa" />
