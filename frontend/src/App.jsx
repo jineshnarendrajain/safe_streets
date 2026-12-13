@@ -4,6 +4,7 @@ import Map3D from "./components/Map3D.jsx";
 import CityChip from "./components/CityChip.jsx";
 import InfoPanel from "./components/InfoPanel.jsx";
 import MapControls from "./components/MapControls.jsx";
+import LocationSheet from "./components/LocationSheet.jsx";
 import DetectionProof from "./components/DetectionProof.jsx";
 import PlanReport from "./components/PlanReport.jsx";
 import { geocodeHotspots } from "./lib/geocode.js";
@@ -62,6 +63,8 @@ export default function App() {
       </div>
 
       <CityChip cityStats={data.cityStats} onInfo={() => setInfoOpen(true)} />
+
+      <LocationSheet />
 
       {infoOpen && (
         <InfoPanel

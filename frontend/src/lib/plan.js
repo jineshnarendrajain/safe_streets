@@ -10,6 +10,19 @@ export const HIGHLIGHT_BY_INTERVENTION = {
   light: "unlit",
 };
 
+// Shared pin/sheet status classification: unsafe / at-risk / safe / funded.
+// Funded always reads safe. Where a real detection verdict exists, use it;
+// otherwise fall back to the same crash-fatality tiering the pre-redesign
+// UI used — never invent a verdict the data doesn't support.
+export function statusOf(hotspot, funded) {
+  if (funded) return "funded";
+  const band = hotspot.detection?.band;
+  if (band === "Safe") return "safe";
+  if (band === "At-risk") return "at-risk";
+  if (band === "Unsafe") return "unsafe";
+  return hotspot.crashFatalities >= 11 ? "unsafe" : "at-risk";
+}
+
 export function combinedReduction(fundedIds, interventions, cap) {
   const ids = new Set(fundedIds);
   let keep = 1;

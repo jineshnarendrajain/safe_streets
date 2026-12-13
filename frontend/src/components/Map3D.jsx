@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { resolvedHighlights, highlightFeatures } from "../lib/plan.js";
+import { resolvedHighlights, highlightFeatures, statusOf } from "../lib/plan.js";
 
 const CITY_CENTER = [77.59, 12.97];
 const CITY_VIEW = { center: CITY_CENTER, zoom: 10.8, pitch: 55, bearing: -17 };
@@ -71,18 +71,6 @@ const GLOW_OPACITY = ["case", ["boolean", ["feature-state", "hover"], false], 0.
 const STROKE_WIDTH = ["case", ["boolean", ["feature-state", "selected"], false], 3, 1.5];
 
 const STATUS_LABEL = { unsafe: "Unsafe", "at-risk": "At-risk", safe: "Safe", funded: "Funded" };
-
-// No detection coverage for a spot? Fall back to the same crash-fatality
-// tiering the pre-redesign UI used (>=11 = the worse half of this list) —
-// never invent a verdict the data doesn't support.
-function statusOf(h, funded) {
-  if (funded) return "funded";
-  const band = h.detection?.band;
-  if (band === "Safe") return "safe";
-  if (band === "At-risk") return "at-risk";
-  if (band === "Unsafe") return "unsafe";
-  return h.crashFatalities >= 11 ? "unsafe" : "at-risk";
-}
 
 function spotsGeoJSON(hotspots, fundedByHotspot) {
   return {
@@ -253,7 +241,13 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
       loadedRef.current = true;
     });
 
-    map.on("click", "spots-core", (e) => onSelect(e.features[0].properties.id));
+    // One generic click handler (rather than a spots-core-only one) so a
+    // click on empty map — not a pin — deselects and dismisses the sheet.
+    map.on("click", (e) => {
+      if (!map.getLayer("spots-core")) return;
+      const feats = map.queryRenderedFeatures(e.point, { layers: ["spots-core"] });
+      onSelect(feats.length ? feats[0].properties.id : null);
+    });
 
     map.on("mousemove", "spots-core", (e) => {
       if (!e.features.length) return;
