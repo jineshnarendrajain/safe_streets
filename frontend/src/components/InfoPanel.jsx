@@ -1,4 +1,4 @@
-import { X, ExternalLink, ScanSearch, MapPin, Hash, Percent, IndianRupee, AlertTriangle } from "lucide-react";
+import { X, ExternalLink, ScanSearch, MapPin, Hash, Percent, IndianRupee, AlertTriangle, TrendingDown } from "lucide-react";
 import { SOURCES, METHOD_NOTE } from "../lib/sources.js";
 
 const HONESTY_POINTS = [
@@ -7,6 +7,7 @@ const HONESTY_POINTS = [
   { icon: Percent, text: "Effectiveness % is US (FHWA) data, not yet calibrated for Indian streets." },
   { icon: IndianRupee, text: "Costs are indicative; a BBMP Schedule of Rates pass is pending." },
   { icon: AlertTriangle, text: "On-map problem highlights are indicative zones, not a surveyed audit." },
+  { icon: TrendingDown, text: "“Prevented” is a projected estimate from the model, not a guarantee of lives saved." },
 ];
 
 export default function InfoPanel({ onClose, onOpenDetection }) {
