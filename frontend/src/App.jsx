@@ -6,6 +6,7 @@ import InfoPanel from "./components/InfoPanel.jsx";
 import MapControls from "./components/MapControls.jsx";
 import LocationSheet from "./components/LocationSheet.jsx";
 import BudgetPill from "./components/BudgetPill.jsx";
+import FirstRunHint from "./components/FirstRunHint.jsx";
 import DetectionProof from "./components/DetectionProof.jsx";
 import PlanReport from "./components/PlanReport.jsx";
 import { geocodeHotspots } from "./lib/geocode.js";
@@ -64,6 +65,8 @@ export default function App() {
       </div>
 
       <CityChip cityStats={data.cityStats} onInfo={() => setInfoOpen(true)} />
+
+      <FirstRunHint />
 
       <LocationSheet />
 

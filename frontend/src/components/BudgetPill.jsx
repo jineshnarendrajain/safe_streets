@@ -15,6 +15,7 @@ export default function BudgetPill() {
   const fundedByHotspot = useStore((s) => s.fundedByHotspot);
   const isOptimising = useStore((s) => s.isOptimising);
   const runOptimiser = useStore((s) => s.runOptimiser);
+  const sheetOpen = useStore((s) => !!s.selectedId);
 
   const [open, setOpen] = useState(false);
 
@@ -37,7 +38,14 @@ export default function BudgetPill() {
   const riskEased = useEasedNumber(riskCutPct);
 
   return (
-    <div className={"budget-pill" + (open ? " open" : "") + (overBudget ? " over" : "")}>
+    <div
+      className={
+        "budget-pill" +
+        (open ? " open" : "") +
+        (overBudget ? " over" : "") +
+        (sheetOpen ? " sheet-open" : "")
+      }
+    >
       <button className="budget-pill-summary" onClick={() => setOpen((v) => !v)}>
         {overBudget && <AlertTriangle size={14} className="budget-warn-icon" />}
         <span className="budget-pill-figs">
