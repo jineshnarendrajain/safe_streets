@@ -231,10 +231,13 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
       map.fitBounds(bounds, { pitch: CITY_VIEW.pitch, bearing: CITY_VIEW.bearing, padding: 60, maxZoom: 12, animate: false });
     }
 
-    // Dev-only test seam (dead-code-eliminated from prod builds since
-    // import.meta.env.DEV is a build-time constant) — lets the Playwright
-    // verification script locate marker pixels to hover without guessing.
-    if (import.meta.env.DEV) window.__ssMap = map;
+    // Test seam for the Playwright verification script: locate marker
+    // pixels and read the live GeoJSON source (status/funded flags) without
+    // guessing from pixels alone. Always on in dev; on prod only behind
+    // ?qa=1 so it never ships to real visitors by default.
+    if (import.meta.env.DEV || new URLSearchParams(window.location.search).get("qa") === "1") {
+      window.__ssMap = map;
+    }
 
     // Fires on first load AND after every setStyle (basemap switch), so this
     // is the single place sources/layers get (re)built.
