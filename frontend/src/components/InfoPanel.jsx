@@ -2,7 +2,7 @@ import { X, ExternalLink, ScanSearch, MapPin, Hash, Percent, IndianRupee, AlertT
 import { SOURCES, METHOD_NOTE } from "../lib/sources.js";
 
 const HONESTY_POINTS = [
-  { icon: MapPin, text: "Coordinates are approximate — geocoded by name, not GPS-surveyed." },
+  { icon: MapPin, text: "Coordinates are approximate — hand-placed at each named junction, not GPS-surveyed." },
   { icon: Hash, text: "Crash counts: exact for 3 of 8 spots; the rest are estimated (est.)." },
   { icon: Percent, text: "Effectiveness % is US (FHWA) data, not yet calibrated for Indian streets." },
   { icon: IndianRupee, text: "Costs are indicative; a BBMP Schedule of Rates pass is pending." },

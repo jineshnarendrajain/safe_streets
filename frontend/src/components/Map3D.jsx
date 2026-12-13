@@ -209,8 +209,6 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
   const styleGroupRef = useRef("standard");
   const hoveredIdRef = useRef(null);
   const prevSelectedId = useRef(null);
-  const seenHotspotsRef = useRef(false);
-  const geocodeRefitDoneRef = useRef(false);
   const [division, setDivision] = useState("All");
   const [unfundedOnly, setUnfundedOnly] = useState(false);
 
@@ -303,26 +301,6 @@ export default function Map3D({ hotspots, selectedId, onSelect, fundedByHotspot,
     map.getSource("spots")?.setData(spotsGeoJSON(hotspots, fundedByHotspot));
   }, [hotspots, fundedByHotspot]);
 
-  // The mount effect fits the city view using each hotspot's seed lat/lon,
-  // before the async geocode (App.jsx) has resolved — a hotspot whose real
-  // geocoded position lands meaningfully away from its seed can end up
-  // outside that original frame. hotspots changes reference exactly once
-  // more, when geocoding finishes; re-fit then so every pin ends up inside
-  // the city view the user actually sees.
-  useEffect(() => {
-    if (!seenHotspotsRef.current) {
-      seenHotspotsRef.current = true;
-      return;
-    }
-    if (geocodeRefitDoneRef.current) return;
-    const map = mapRef.current;
-    if (!map || !loadedRef.current) return;
-    geocodeRefitDoneRef.current = true;
-    const bounds = cityBounds(hotspots);
-    if (bounds) {
-      map.fitBounds(bounds, { pitch: CITY_VIEW.pitch, bearing: CITY_VIEW.bearing, padding: 60, maxZoom: 12, duration: 1200 });
-    }
-  }, [hotspots]);
 
   // Division / unfunded-only filter chips.
   useEffect(() => {

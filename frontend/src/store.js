@@ -6,10 +6,6 @@ import { optimiseAllocation } from "./lib/plan.js";
 import { LIGHT_PRESET } from "./components/Map3D.jsx";
 
 export const useStore = create((set, get) => ({
-  // Hotspot coordinates resolved by geocoding at startup (id -> {lat, lon}).
-  coords: {},
-  setCoords: (coords) => set({ coords }),
-
   selectedId: null,
   select: (id) => set({ selectedId: id }),
 

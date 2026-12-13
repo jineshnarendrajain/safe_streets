@@ -214,8 +214,26 @@ async function run() {
   assert(0, "Budget pill initial state", pillText0.includes("₹0.0 cr") && pillText0.includes("0.0 prevented") && pillText0.includes("0% risk"),
     pillText0);
 
-  // vivid pin colors — sample one known unsafe and one known at-risk pin
+  // Every rendered hotspot must sit at (or very near) its curated seed
+  // coordinate — not wherever a live geocoder guessed. Catches the
+  // Veerasandra-style regression where a geocoder matched the road name
+  // and placed a pin 15km away at the wrong junction.
   const spotsFeatures0 = await getSourceFeatures(page, "spots");
+  let worstDrift = 0;
+  let driftDetail = [];
+  for (const f of spotsFeatures0) {
+    const seed = data.hotspots.find((h) => h.id === (f.id || f.properties.id));
+    if (!seed) continue;
+    const [lon, lat] = f.geometry.coordinates;
+    const dLon = lon - seed.lon, dLat = lat - seed.lat;
+    const kmPerDegLat = 111.32;
+    const kmPerDegLon = 111.32 * Math.cos((seed.lat * Math.PI) / 180);
+    const km = Math.sqrt((dLat * kmPerDegLat) ** 2 + (dLon * kmPerDegLon) ** 2);
+    driftDetail.push(`${seed.id}:${km.toFixed(3)}km`);
+    if (km > worstDrift) worstDrift = km;
+  }
+  assert(0, "Every hotspot renders within 1.5km of its seed coordinate", worstDrift <= 1.5,
+    driftDetail.join(", "));
   const unsafeFeat = spotsFeatures0.find((f) => f.properties.status === "unsafe");
   const atRiskFeat = spotsFeatures0.find((f) => f.properties.status === "at-risk");
   if (unsafeFeat) {
